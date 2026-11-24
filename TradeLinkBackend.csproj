@@ -22,4 +22,14 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="Application\" />
+    <Folder Include="Domain\Infrastructure\Interfaces\" />
+    <Folder Include="Domain\Infrastructure\Repositories\" />
+    <Folder Include="Domain\Models\Notification\" />
+    <Folder Include="HttpClient\" />
+    <Folder Include="Middlewares\" />
+  </ItemGroup>
+
 </Project>

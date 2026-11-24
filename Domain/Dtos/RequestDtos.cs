@@ -1,0 +1,2 @@
+﻿namespace TradeLinkBackend.Domain.Dtos;
+
