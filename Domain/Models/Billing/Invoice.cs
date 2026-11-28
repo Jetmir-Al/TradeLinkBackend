@@ -2,7 +2,7 @@
 using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Domain.Models.Purchase;
 
-namespace TradeLinkBackend.Domain.Models.Invoice;
+namespace TradeLinkBackend.Domain.Models.Billing;
 
 public class Invoice
 {
