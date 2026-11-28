@@ -15,3 +15,9 @@ public enum PaymentTerms
     Net45 = 45,
     Net60 = 60
 }
+
+public enum PartnerRoleFilter {
+    All = 0, 
+    Suppliers = 1, 
+    Buyers = 2 
+}

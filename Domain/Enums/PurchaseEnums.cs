@@ -17,3 +17,11 @@ public enum ApprovalAction
     Approved = 2,
     Rejected = 3
 }
+
+
+public enum OrderDirection
+{
+    All = 0,
+    Buying = 1,
+    Selling = 2
+}

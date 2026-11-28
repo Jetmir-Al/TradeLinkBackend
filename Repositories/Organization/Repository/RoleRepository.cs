@@ -1,37 +1,40 @@
-﻿using TradeLinkBackend.Domain.Models.Organization;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Data;
+using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TradeLinkBackend.Repositories.Organization.Repository;
 
-public class RoleRepository : IRoleRepository
+public class RoleRepository(ApplicationDbContext db) : IRoleRepository
 {
-    public Task AddAsync(Role role, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken ct = default)
+        => await db.Roles
+            .AsNoTracking()
+            .OrderBy(r => r.TenantId != null)
+            .ThenBy(r => r.Name)
+            .ToListAsync(ct);
 
-    public Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Role?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => db.Roles.FirstOrDefaultAsync(r => r.Id == id, ct);
 
-    public Task<Role?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Role?> GetByNameAsync(string name, CancellationToken ct = default)
+        => db.Roles.FirstOrDefaultAsync(r => r.Name == name, ct);
 
-    public Task<Role?> GetByNameAsync(string name, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task AddAsync(Role role, CancellationToken ct = default)
+        => await db.Roles.AddAsync(role, ct);
 
-    public Task RemoveAsync(Role role, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task RemoveAsync(Role role, CancellationToken cancellationToken) => 
+        await db.Roles
+            .Where(data => data.Id == role.Id)
+            .ExecuteDeleteAsync(cancellationToken);
 
-    public Task UpdateRoleAsync(Role role, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task UpdateRoleAsync(Role role, CancellationToken cancellationToken)
+       => await db.Roles
+            .Where(data => data.Id == role.Id)
+            .ExecuteUpdateAsync(data => 
+                data.SetProperty(d => d, role), 
+            cancellationToken);
+
 }

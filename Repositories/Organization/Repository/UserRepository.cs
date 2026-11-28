@@ -1,47 +1,66 @@
-﻿using TradeLinkBackend.Domain.Models.Organization;
+﻿using Microsoft.EntityFrameworkCore;
+using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
 
 namespace TradeLinkBackend.Repositories.Organization.Repository;
 
-public class UserRepository : IUserRepository
+public class UserRepository(ApplicationDbContext db) : IUserRepository
 {
-    public Task AddUserAsync(User user, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task AddUserAsync(User user, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await db.Users.AddAsync(user, cancellationToken);
     }
-
-    public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email.ToLower() == email.Trim().ToLower(), cancellationToken);
     }
-
-    public Task<IReadOnlyList<User>> GetApproversAboveLimitAsync(decimal orderTotal, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<User>> GetApproversAboveLimitAsync(decimal orderTotal, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await db.Users.AsNoTracking()
+            .Where(u => u.ApprovalLimit == null 
+                   || u.ApprovalLimit >= orderTotal)
+            .ToListAsync(cancellationToken);
     }
-
-    public Task<User?> GetByEmailForAuthAsync(string email, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task<User?> GetByEmailForAuthAsync(string email, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await db.Users.IgnoreQueryFilters()
+            .Include(u => u.Roles)
+            .Include(u => u.Tenant)
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == email.Trim().ToLower(), cancellationToken);
     }
-
-    public Task GetByIdWithRolesAsync(Guid id, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task<User?> GetByIdWithRolesAsync(Guid id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await db.Users.Include(u => u.Roles).Include(u => u.Tenant).FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
-
-    public Task<IReadOnlyList<User>> GetTeamMembersAsync(CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<User>> GetTeamMembersAsync(CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await db.Users
+            .AsNoTracking()
+            .Include(u => u.Roles)
+            .OrderBy(u => u.FullName)
+            .ToListAsync(cancellationToken);
     }
-
-    public Task RemoveUserByIdAsync(Guid Id, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task RemoveUserByIdAsync(Guid Id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await db.Users
+            .Where(data => data.Id == Id)
+            .ExecuteDeleteAsync(cancellationToken);
     }
-
-    public Task UpdateUserAsync(User user, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public async Task UpdateUserAsync(User user, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await db.Users
+            .Where(data => data.Id == user.Id)
+            .ExecuteUpdateAsync(data => 
+                data.SetProperty(d => d, user), 
+                cancellationToken);
     }
 }

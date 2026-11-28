@@ -10,7 +10,7 @@ public interface IUserRepository
     /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task GetByIdWithRolesAsync(Guid id, CancellationToken cancellationToken);
+    Task<User?> GetByIdWithRolesAsync(Guid id, CancellationToken cancellationToken);
     /// <summary>
     /// Load user profile for authentication purposes.
     /// </summary>

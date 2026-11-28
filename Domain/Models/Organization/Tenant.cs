@@ -29,9 +29,11 @@ public class Tenant
     public ICollection<User> Users { get; set; } = new List<User>();
     public ICollection<Role> Roles { get; set; } = new List<Role>();
     public ICollection<Warehouse> Warehouses { get; set; } = new List<Warehouse>();
-    public ICollection<Shipment> IncomingShipments { get; set; } = new List<Shipment>(); 
-    public ICollection<Shipment> OutgoingShipments { get; set; } = new List<Shipment>(); 
+    public ICollection<Shipment> IncomingShipments { get; set; } = new List<Shipment>();
+    public ICollection<Shipment> OutgoingShipments { get; set; } = new List<Shipment>();
 
-    public ICollection<RfqRequest> SentRfqRequests { get; set; } = new List<RfqRequest>();    
+    public ICollection<RfqRequest> SentRfqRequests { get; set; } = new List<RfqRequest>();
     public ICollection<RfqRequest> ReceivedRfqRequests { get; set; } = new List<RfqRequest>(); // Where Tenant is Supplier
 }
+
+
