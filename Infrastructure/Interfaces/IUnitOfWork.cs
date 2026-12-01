@@ -7,7 +7,7 @@ using TradeLinkBackend.Repositories.RFQ.Interfaces;
 using TradeLinkBackend.Repositories.Shipments.Interfaces;
 using TradeLinkBackend.Repositories.Trading.Interfaces;
 
-namespace TradeLinkBackend.Infrastructure;
+namespace TradeLinkBackend.Infrastructure.Interfaces;
 
 public interface IUnitOfWork : IDisposable
 {

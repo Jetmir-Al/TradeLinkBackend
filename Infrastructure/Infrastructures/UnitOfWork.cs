@@ -1,4 +1,5 @@
 ﻿using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Infrastructure.Interfaces;
 using TradeLinkBackend.Repositories.Billing.Interfaces;
 using TradeLinkBackend.Repositories.Billing.Repository;
 using TradeLinkBackend.Repositories.Catalog.Interfaces;

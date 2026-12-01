@@ -1,12 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TradeLinkBackend.Domain.Models.Billing;
 using TradeLinkBackend.Domain.Models.Catalog;
-using TradeLinkBackend.Domain.Models.Invoice;
 using TradeLinkBackend.Domain.Models.Notifications;
 using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Domain.Models.Purchase;
 using TradeLinkBackend.Domain.Models.RFQ;
 using TradeLinkBackend.Domain.Models.Shipments;
 using TradeLinkBackend.Domain.Models.Trading;
+using TradeLinkBackend.Infrastructure.Interfaces;
 
 namespace TradeLinkBackend.Domain.Data;
 
@@ -17,6 +18,16 @@ public class ApplicationDbContext : DbContext
         : base(options)
     {
 
+    }
+    private readonly ITenantContext? _tenantContext;
+    private Guid? CurrentTenantId => _tenantContext?.TenantId;
+
+    public ApplicationDbContext(
+        DbContextOptions<ApplicationDbContext> options,
+        ITenantContext? tenantContext = null)
+        : base(options)
+    {
+        _tenantContext = tenantContext;
     }
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<User> Users => Set<User>();
@@ -49,38 +60,38 @@ public class ApplicationDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
         modelBuilder.Entity<Warehouse>()
-            .HasQueryFilter(w => !_currentTenantId.HasValue || w.TenantId == _currentTenantId);
+            .HasQueryFilter(w => !CurrentTenantId.HasValue || w.TenantId == CurrentTenantId);
 
         modelBuilder.Entity<Role>()
-            .HasQueryFilter(r => !_currentTenantId.HasValue || r.TenantId == null || r.TenantId == _currentTenantId);
+            .HasQueryFilter(r => !CurrentTenantId.HasValue || r.TenantId == null || r.TenantId == CurrentTenantId);
 
         modelBuilder.Entity<Notification>()
-            .HasQueryFilter(n => !_currentTenantId.HasValue || n.TenantId == _currentTenantId);
+            .HasQueryFilter(n => !CurrentTenantId.HasValue || n.TenantId == CurrentTenantId);
 
         modelBuilder.Entity<TradingPartnership>()
-            .HasQueryFilter(tp => !_currentTenantId.HasValue
-                || tp.BuyerTenantId == _currentTenantId
-                || tp.SupplierTenantId == _currentTenantId);
+            .HasQueryFilter(tp => !CurrentTenantId.HasValue
+                || tp.BuyerTenantId == CurrentTenantId
+                || tp.SupplierTenantId == CurrentTenantId);
 
         modelBuilder.Entity<PurchaseOrder>()
-            .HasQueryFilter(po => !_currentTenantId.HasValue
-                || po.BuyerTenantId == _currentTenantId
-                || po.SupplierTenantId == _currentTenantId);
+            .HasQueryFilter(po => !CurrentTenantId.HasValue
+                || po.BuyerTenantId == CurrentTenantId
+                || po.SupplierTenantId == CurrentTenantId);
 
         modelBuilder.Entity<Shipment>()
-            .HasQueryFilter(s => !_currentTenantId.HasValue
-                || s.BuyerTenantId == _currentTenantId
-                || s.SupplierTenantId == _currentTenantId);
+            .HasQueryFilter(s => !CurrentTenantId.HasValue
+                || s.BuyerTenantId == CurrentTenantId
+                || s.SupplierTenantId == CurrentTenantId);
 
         modelBuilder.Entity<RfqRequest>()
-            .HasQueryFilter(r => !_currentTenantId.HasValue
-                || r.BuyerTenantId == _currentTenantId
-                || r.SupplierTenantId == _currentTenantId);
+            .HasQueryFilter(r => !CurrentTenantId.HasValue
+                || r.BuyerTenantId == CurrentTenantId
+                || r.SupplierTenantId == CurrentTenantId);
 
         modelBuilder.Entity<Invoice>()
-            .HasQueryFilter(i => !_currentTenantId.HasValue
-                || i.BuyerTenantId == _currentTenantId
-                || i.SupplierTenantId == _currentTenantId);
+            .HasQueryFilter(i => !CurrentTenantId.HasValue
+                || i.BuyerTenantId == CurrentTenantId
+                || i.SupplierTenantId == CurrentTenantId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
