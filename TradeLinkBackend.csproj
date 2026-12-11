@@ -30,7 +30,6 @@
     <Folder Include="Application\Organization\" />
     <Folder Include="Controllers\" />
     <Folder Include="HttpClient\" />
-    <Folder Include="Middlewares\" />
   </ItemGroup>
 
 </Project>
