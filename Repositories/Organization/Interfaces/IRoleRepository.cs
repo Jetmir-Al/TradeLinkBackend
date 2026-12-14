@@ -41,8 +41,8 @@ public interface IRoleRepository
     /// <summary>
     /// Delete a custom tenant role (guard against deleting global roles where TenantId == null).
     /// </summary>
-    /// <param name="role"></param>
+    /// <param name="roleId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task RemoveAsync(Role role, CancellationToken cancellationToken);
+    Task RemoveAsync(Guid roleId, CancellationToken cancellationToken);
 }

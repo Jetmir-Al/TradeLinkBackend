@@ -55,10 +55,10 @@ public class UserRepository(ApplicationDbContext db) : IUserRepository
             .ExecuteDeleteAsync(cancellationToken);
     }
     /// <inheritdoc />
-    public async Task UpdateUserAsync(User user, CancellationToken cancellationToken)
+    public async Task UpdateUserAsync(Guid userId, User user, CancellationToken cancellationToken)
     {
         await db.Users
-            .Where(data => data.Id == user.Id)
+            .Where(data => data.Id == userId)
             .ExecuteUpdateAsync(data => 
                 data.SetProperty(d => d, user), 
                 cancellationToken);

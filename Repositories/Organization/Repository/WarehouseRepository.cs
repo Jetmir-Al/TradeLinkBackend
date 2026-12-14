@@ -33,9 +33,9 @@ public class WarehouseRepository(ApplicationDbContext db) : IWarehouseRepository
     public async Task AddAsync(Warehouse warehouse, CancellationToken ct = default)
         => await db.Warehouses.AddAsync(warehouse, ct);
 
-    public async Task RemoveAsync(Warehouse warehouse, CancellationToken cancellationToken)
+    public async Task RemoveAsync(Guid warehouseId, CancellationToken cancellationToken)
         => await db.Warehouses
-            .Where(data => data.Id == warehouse.Id)
+            .Where(data => data.Id == warehouseId)
             .ExecuteDeleteAsync(cancellationToken);
 
     public async Task UpdateAsync(Warehouse warehouse, CancellationToken cancellationToken)

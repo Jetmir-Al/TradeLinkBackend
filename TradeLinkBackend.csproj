@@ -27,7 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Application\Organization\" />
     <Folder Include="Controllers\" />
     <Folder Include="HttpClient\" />
   </ItemGroup>

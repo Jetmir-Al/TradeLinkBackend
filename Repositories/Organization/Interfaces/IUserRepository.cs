@@ -48,10 +48,11 @@ public interface IUserRepository
     /// <summary>
     /// Update user profile, password hash, assigned roles, or spending ApprovalLimit
     /// </summary>
+    /// <param name="userId"></param>
     /// <param name="user"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task UpdateUserAsync(User user, CancellationToken cancellationToken);
+    Task UpdateUserAsync(Guid userId, User user, CancellationToken cancellationToken);
     /// <summary>
     /// Remove/deactivate a team member from the organization.
     /// </summary>

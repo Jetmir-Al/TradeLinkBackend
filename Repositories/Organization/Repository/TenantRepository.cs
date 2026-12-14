@@ -59,7 +59,7 @@ public class TenantRepository(ApplicationDbContext _context) : ITenantRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task UpdateTenantAsync(Tenant tenant, CancellationToken cancellationToken)
+    public async Task UpdateTenantAsync(Guid tenantId, Tenant tenant, CancellationToken cancellationToken)
     {
         //await _context.Tenants.ExecuteUpdateAsync(, cancellationToken);
     }

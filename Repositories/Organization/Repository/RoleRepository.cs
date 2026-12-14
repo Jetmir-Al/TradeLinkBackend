@@ -25,9 +25,9 @@ public class RoleRepository(ApplicationDbContext db) : IRoleRepository
     public async Task AddAsync(Role role, CancellationToken ct = default)
         => await db.Roles.AddAsync(role, ct);
 
-    public async Task RemoveAsync(Role role, CancellationToken cancellationToken) => 
+    public async Task RemoveAsync(Guid roleId, CancellationToken cancellationToken) => 
         await db.Roles
-            .Where(data => data.Id == role.Id)
+            .Where(data => data.Id == roleId)
             .ExecuteDeleteAsync(cancellationToken);
 
     public async Task UpdateRoleAsync(Role role, CancellationToken cancellationToken)

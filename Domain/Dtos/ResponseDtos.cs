@@ -48,12 +48,24 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items,    int Page,    int 
 /// <param name="InTransitCount"></param>
 /// <param name="MonthlySpendTotal"></param>
 public sealed record OrderDashboardStats(int ActiveOrdersCount, int PendingApprovalCount, int InTransitCount, decimal MonthlySpendTotal);
-
+/// <summary>
+/// Shipment dashboard stats
+/// </summary>
+/// <param name="InTransitCount"></param>
+/// <param name="ArrivingWithin48HoursCount"></param>
+/// <param name="PartialOrdersCount"></param>
 public sealed record ShipmentDashboardStats(
     int InTransitCount,
     int ArrivingWithin48HoursCount,
     int PartialOrdersCount
 );
+/// <summary>
+/// Billing Dashboard Stats
+/// </summary>
+/// <param name="OpenPayablesTotal"></param>
+/// <param name="OpenReceivablesTotal"></param>
+/// <param name="OverdueTotal"></param>
+/// <param name="PaidThisMonthTotal"></param>
 public sealed record BillingDashboardStats(
     decimal OpenPayablesTotal,
     decimal OpenReceivablesTotal,

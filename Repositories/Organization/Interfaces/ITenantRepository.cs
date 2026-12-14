@@ -43,8 +43,9 @@ public interface ITenantRepository
     /// <summary>
     /// Save edits to company name, logo, contact info, or available credit balance.
     /// </summary>
+    /// <param name="tenantId"></param>
     /// <param name="tenant"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task UpdateTenantAsync(Tenant tenant, CancellationToken cancellationToken);
+    Task UpdateTenantAsync(Guid tenantId, Tenant tenant, CancellationToken cancellationToken);
 }

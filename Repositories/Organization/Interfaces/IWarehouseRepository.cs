@@ -46,8 +46,8 @@ public interface IWarehouseRepository
     /// <summary>
     /// Delete a warehouse location.
     /// </summary>
-    /// <param name="warehouse"></param>
+    /// <param name="warehouseId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task RemoveAsync(Warehouse warehouse, CancellationToken cancellationToken);
+    Task RemoveAsync(Guid warehouseId, CancellationToken cancellationToken);
 }

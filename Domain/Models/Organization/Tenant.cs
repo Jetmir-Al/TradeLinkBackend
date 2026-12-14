@@ -34,6 +34,49 @@ public class Tenant
 
     public ICollection<RfqRequest> SentRfqRequests { get; set; } = new List<RfqRequest>();
     public ICollection<RfqRequest> ReceivedRfqRequests { get; set; } = new List<RfqRequest>(); // Where Tenant is Supplier
+
+
+    private Tenant(string name, string description, string? logoUrl, string? websiteUrl, string? contactEmail, string? contactPhone, string? address, string? city, string? country, string? postalCode, string taxVatId, AccountType accountType, bool isActive, decimal? creditLimit, decimal? availableCredit, string defaultCurrency)
+    {
+        Name = name;
+        Description = description;
+        LogoUrl = logoUrl;
+        WebsiteUrl = websiteUrl;
+        ContactEmail = contactEmail;
+        ContactPhone = contactPhone;
+        Address = address;
+        City = city;
+        Country = country;
+        PostalCode = postalCode;
+        TaxVatId = taxVatId;
+        AccountType = accountType;
+        IsActive = isActive;
+        CreditLimit = creditLimit;
+        AvailableCredit = availableCredit;
+        DefaultCurrency = defaultCurrency;
+        CreatedAt = DateTimeOffset.UtcNow;
+    }
+
+    private Tenant(string name, string description, string? logoUrl, string? websiteUrl, string? contactEmail, string? contactPhone, string? address, string? city, string? country, string? postalCode, string defaultCurrency)
+    {
+        Name = name;
+        Description = description;
+        LogoUrl = logoUrl;
+        WebsiteUrl = websiteUrl;
+        ContactEmail = contactEmail;
+        ContactPhone = contactPhone;
+        Address = address;
+        City = city;
+        Country = country;
+        PostalCode = postalCode;
+        DefaultCurrency = defaultCurrency;
+    }
+
+    public static Tenant Create(string name, string description, string? logoUrl, string? websiteUrl, string? contactEmail, string? contactPhone, string? address, string? city, string? country, string? postalCode, string taxVatId, AccountType accountType, bool isActive, decimal? creditLimit, decimal? availableCredit, string defaultCurrency)
+        => new Tenant(name, description, logoUrl, websiteUrl, contactEmail, contactPhone, address, city, country, postalCode, taxVatId, accountType, isActive, creditLimit, availableCredit, defaultCurrency);
+
+    public static Tenant Update(string name, string description, string? logoUrl, string? websiteUrl, string? contactEmail, string? contactPhone, string? address, string? city, string? country, string? postalCode, string defaultCurrency)
+    => new Tenant(name, description, logoUrl, websiteUrl, contactEmail, contactPhone, address, city, country, postalCode, defaultCurrency);
 }
 
 
