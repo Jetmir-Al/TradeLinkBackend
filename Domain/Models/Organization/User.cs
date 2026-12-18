@@ -12,7 +12,8 @@ public class User
     public DateTimeOffset CreatedAt { get; set; }
     public ICollection<Role> Roles { get; set; } = new List<Role>();
 
-
+    public User() { }
+    
     private User(string fullName, string email, string passwordHash, decimal? approvalLimit, Guid tenantId, List<Role> roles)
     {
         FullName = fullName;

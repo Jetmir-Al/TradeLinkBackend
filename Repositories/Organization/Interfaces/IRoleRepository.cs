@@ -1,4 +1,5 @@
-﻿using TradeLinkBackend.Domain.Models.Organization;
+﻿using TradeLinkBackend.Domain.Dtos;
+using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Repositories.Organization.Interfaces;
 
@@ -34,10 +35,11 @@ public interface IRoleRepository
     /// <summary>
     /// Update role
     /// </summary>
-    /// <param name="role"></param>
+    /// <param name="roleId"></param>
+    /// <param name="requestDto"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task UpdateRoleAsync(Role role, CancellationToken cancellationToken);
+    Task UpdateRoleAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken);
     /// <summary>
     /// Delete a custom tenant role (guard against deleting global roles where TenantId == null).
     /// </summary>

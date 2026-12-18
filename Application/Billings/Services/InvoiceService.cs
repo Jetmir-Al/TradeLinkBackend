@@ -1,5 +1,5 @@
 ﻿using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
-using TradeLinkBackend.Application.Biling.Interfaces;
+using TradeLinkBackend.Application.Billings.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Enums;
 using TradeLinkBackend.Domain.Models.Billing;
@@ -10,14 +10,14 @@ using TradeLinkBackend.Repositories.Notifications.Intefaces;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
 using TradeLinkBackend.Repositories.Purchase.Interfaces;
 
-namespace TradeLinkBackend.Application.Biling.Services;
+namespace TradeLinkBackend.Application.Billings.Services;
 
 public class InvoiceService(
     INotificationRepository notificationRepository,
     ITenantRepository tenantRepository,
     IPurchaseOrderRepository purchaseOrderRepository,
     IInvoiceRepository invoiceRepository,
-    ITenantContext tenantContext) : IInvocieService
+    ITenantContext tenantContext) : IInvoiceService
 {
     public async Task<BillingDashboardStats> GetBillingStatsAsync(CancellationToken cancellationToken)
     {

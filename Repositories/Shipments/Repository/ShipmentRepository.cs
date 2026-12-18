@@ -1,10 +1,11 @@
-﻿using TradeLinkBackend.Domain.Dtos;
+﻿using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Shipments;
 using TradeLinkBackend.Repositories.Shipments.Interfaces;
 
 namespace TradeLinkBackend.Repositories.Shipments.Repository;
 
-public class ShipmentRepository : IShipmentRepository
+public class ShipmentRepository(ApplicationDbContext context) : IShipmentRepository
 {
     public Task AddAsync(Shipment shipment, CancellationToken cancellationToken)
     {

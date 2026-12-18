@@ -40,6 +40,6 @@ public class RoleService(
     public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken cancellationToken)
     => await roleRepository.GetAvailableRolesAsync(cancellationToken);
 
-    public async Task UpdateRoleByIdAsync(Guid roleId, Role role, CancellationToken cancellationToken)
-     => await roleRepository.UpdateRoleAsync(role, cancellationToken);
+    public async Task UpdateRoleByIdAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken)
+     => await roleRepository.UpdateRoleAsync(roleId, requestDto, cancellationToken);
 }

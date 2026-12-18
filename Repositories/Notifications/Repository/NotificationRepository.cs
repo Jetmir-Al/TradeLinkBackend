@@ -1,10 +1,11 @@
-﻿using TradeLinkBackend.Domain.Dtos;
+﻿using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Notifications;
 using TradeLinkBackend.Repositories.Notifications.Intefaces;
 
 namespace TradeLinkBackend.Repositories.Notifications.Repository;
 
-public class NotificationRepository : INotificationRepository
+public class NotificationRepository(ApplicationDbContext context) : INotificationRepository
 {
     public Task AddAsync(Notification notification, CancellationToken cancellationToken)
     {

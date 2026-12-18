@@ -2,10 +2,33 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using TradeLinkBackend.Application.Billings.Interfaces;
+using TradeLinkBackend.Application.Billings.Services;
+using TradeLinkBackend.Application.Organization.Interfaces;
+using TradeLinkBackend.Application.Organization.Services;
+using TradeLinkBackend.Application.Shipments.Interfaces;
+using TradeLinkBackend.Application.Shipments.Services;
 using TradeLinkBackend.Domain.Data;
 using TradeLinkBackend.Domain.Data.Common;
 using TradeLinkBackend.Infrastructure;
+using TradeLinkBackend.Infrastructure.Infrastructures;
 using TradeLinkBackend.Infrastructure.Interfaces;
+using TradeLinkBackend.Repositories.Billing.Interfaces;
+using TradeLinkBackend.Repositories.Billing.Repository;
+using TradeLinkBackend.Repositories.Catalog.Interfaces;
+using TradeLinkBackend.Repositories.Catalog.Repository;
+using TradeLinkBackend.Repositories.Notifications.Intefaces;
+using TradeLinkBackend.Repositories.Notifications.Repository;
+using TradeLinkBackend.Repositories.Organization.Interfaces;
+using TradeLinkBackend.Repositories.Organization.Repository;
+using TradeLinkBackend.Repositories.Purchase.Interfaces;
+using TradeLinkBackend.Repositories.Purchase.Repository;
+using TradeLinkBackend.Repositories.RFQ.Interfaces;
+using TradeLinkBackend.Repositories.RFQ.Repository;
+using TradeLinkBackend.Repositories.Shipments.Interfaces;
+using TradeLinkBackend.Repositories.Shipments.Repository;
+using TradeLinkBackend.Repositories.Trading.Interfaces;
+using TradeLinkBackend.Repositories.Trading.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +44,34 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<IWarehouseRepository, WarehouseRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ITenantRepository, TenantRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
+builder.Services.AddScoped<IOrderApprovalLogRepository, OrderApprovalLogRepository>();
+builder.Services.AddScoped<ITradingPartnershipRepository, TradingPartnershipRepository>();
+builder.Services.AddScoped<IRfqRepository, RfqRequestRepository>();
+
+builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IShipmentRepository, ShipmentRepository>();
+
+builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IWarehouseService, WarehouseService>();
+builder.Services.AddScoped<ITenantService, TenantService>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+builder.Services.AddScoped<IShipmentService, ShipmentService>();
+
+
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
+
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -39,7 +90,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?? ["https://localhost:5173", "http://localhost:5231", "https://localhost:7070"];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: "JesterTechPolicy",
+                      policy =>
+                      {
+                          policy.WithOrigins(allowedOrigins)
+                                .AllowAnyHeader()
+                                .AllowAnyMethod()
+                                .AllowCredentials();
+                      });
+});
+
+
 builder.Services.AddAuthorization();
+
+
 
 var app = builder.Build();
 

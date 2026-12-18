@@ -35,7 +35,6 @@ public static class DbInitializer
         // 2. Tenants (1 Buyer, 1 Supplier)
         var buyerTenant = new Tenant
         {
-            Id = Guid.NewGuid(),
             Name = "Apex Manufacturing Corp",
             Description = "Precision CNC aerospace and automotive component manufacturer.",
             ContactEmail = "procurement@apexmfg.com",
@@ -78,7 +77,6 @@ public static class DbInitializer
         // 3. Users
         var sarah = new User
         {
-            Id = Guid.NewGuid(),
             FullName = "Sarah Chen",
             Email = "sarah.chen@apexmfg.com",
             ApprovalLimit = 25000m,
@@ -90,7 +88,6 @@ public static class DbInitializer
 
         var david = new User
         {
-            Id = Guid.NewGuid(),
             FullName = "David Kim",
             Email = "david.kim@apexmfg.com",
             ApprovalLimit = 2500m,
@@ -102,7 +99,6 @@ public static class DbInitializer
 
         var marcus = new User
         {
-            Id = Guid.NewGuid(),
             FullName = "Marcus Vance",
             Email = "marcus.vance@vanguardindustrial.com",
             ApprovalLimit = null,
@@ -117,7 +113,6 @@ public static class DbInitializer
         // 4. Warehouses
         var buyerWarehouse = new Warehouse
         {
-            Id = Guid.NewGuid(),
             TenantId = buyerTenant.Id,
             Name = "Chicago Main Receiving Hub (Dock B)",
             Address = "1420 Industrial Pkwy, Bay 4",
@@ -130,7 +125,6 @@ public static class DbInitializer
 
         var supplierWarehouse = new Warehouse
         {
-            Id = Guid.NewGuid(),
             TenantId = supplierTenant.Id,
             Name = "Pittsburgh Central Fulfillment Center",
             Address = "880 Steel Valley Blvd",
@@ -146,7 +140,6 @@ public static class DbInitializer
         // 5. Trading Partnership
         var partnership = new TradingPartnership
         {
-            Id = Guid.NewGuid(),
             BuyerTenantId = buyerTenant.Id,
             SupplierTenantId = supplierTenant.Id,
             Status = PartnershipStatus.Verified,
@@ -164,7 +157,6 @@ public static class DbInitializer
 
         var prodBearing = new Product
         {
-            Id = Guid.NewGuid(),
             SupplierTenantId = supplierTenant.Id,
             CategoryId = catBearings.Id,
             Sku = "SKF-6205-2RS1",
@@ -185,7 +177,6 @@ public static class DbInitializer
 
         var prodBolt = new Product
         {
-            Id = Guid.NewGuid(),
             SupplierTenantId = supplierTenant.Id,
             CategoryId = catFasteners.Id,
             Sku = "FST-M12-88-ZP",
@@ -206,7 +197,6 @@ public static class DbInitializer
 
         var prodValve = new Product
         {
-            Id = Guid.NewGuid(),
             SupplierTenantId = supplierTenant.Id,
             CategoryId = catPneumatics.Id,
             Sku = "SMC-SY5120-5LZD",
@@ -229,7 +219,6 @@ public static class DbInitializer
         // 7. Sample Purchase Orders (1 InTransit + 1 PendingApproval)
         var activePo = new PurchaseOrder
         {
-            Id = Guid.NewGuid(),
             PoNumber = "PO-2026-8901",
             PoReference = "LINE-A-MAINT-Q4",
             BuyerTenantId = buyerTenant.Id,
@@ -247,7 +236,6 @@ public static class DbInitializer
             {
                 new()
                 {
-                    Id = Guid.NewGuid(),
                     ProductId = prodBearing.Id,
                     SkuSnapshot = prodBearing.Sku,
                     ProductNameSnapshot = prodBearing.Name,
@@ -265,7 +253,6 @@ public static class DbInitializer
 
         var pendingPo = new PurchaseOrder
         {
-            Id = Guid.NewGuid(),
             PoNumber = "PO-2026-8902",
             PoReference = "CELL-4-PNEUMATICS",
             BuyerTenantId = buyerTenant.Id,
@@ -283,7 +270,6 @@ public static class DbInitializer
             {
                 new()
                 {
-                    Id = Guid.NewGuid(),
                     ProductId = prodValve.Id,
                     SkuSnapshot = prodValve.Sku,
                     ProductNameSnapshot = prodValve.Name,
@@ -303,7 +289,6 @@ public static class DbInitializer
         // 8. Shipment, Invoice, RFQ & Notification
         var shipment = new Shipment
         {
-            Id = Guid.NewGuid(),
             ShipmentNumber = "SHP-2026-3001",
             PurchaseOrderId = activePo.Id,
             BuyerTenantId = buyerTenant.Id,
@@ -317,7 +302,6 @@ public static class DbInitializer
             {
                 new()
                 {
-                    Id = Guid.NewGuid(),
                     PurchaseOrderItemId = activePo.Items.First().Id,
                     QuantityShipped = 40
                 }
@@ -327,7 +311,6 @@ public static class DbInitializer
 
         var invoice = new Invoice
         {
-            Id = Guid.NewGuid(),
             InvoiceNumber = "INV-2026-4101",
             PurchaseOrderId = activePo.Id,
             BuyerTenantId = buyerTenant.Id,
@@ -341,7 +324,6 @@ public static class DbInitializer
 
         var rfq = new RfqRequest
         {
-            Id = Guid.NewGuid(),
             RfqNumber = "RFQ-2026-1001",
             Subject = "2027 Annual Blanket Contract — SKF Bearings & Fasteners",
             BuyerTenantId = buyerTenant.Id,
@@ -356,7 +338,6 @@ public static class DbInitializer
             {
                 new()
                 {
-                    Id = Guid.NewGuid(),
                     ProductId = prodBearing.Id,
                     RequestedQuantity = 500,
                     CatalogListPrice = 34.25m,
@@ -369,7 +350,6 @@ public static class DbInitializer
 
         var notification = new Notification
         {
-            Id = Guid.NewGuid(),
             TenantId = buyerTenant.Id,
             UserId = sarah.Id,
             Category = NotificationCategory.OrderAndApproval,

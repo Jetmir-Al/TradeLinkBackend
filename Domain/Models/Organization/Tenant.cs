@@ -35,6 +35,7 @@ public class Tenant
     public ICollection<RfqRequest> SentRfqRequests { get; set; } = new List<RfqRequest>();
     public ICollection<RfqRequest> ReceivedRfqRequests { get; set; } = new List<RfqRequest>(); // Where Tenant is Supplier
 
+    public Tenant() { }
 
     private Tenant(string name, string description, string? logoUrl, string? websiteUrl, string? contactEmail, string? contactPhone, string? address, string? city, string? country, string? postalCode, string taxVatId, AccountType accountType, bool isActive, decimal? creditLimit, decimal? availableCredit, string defaultCurrency)
     {

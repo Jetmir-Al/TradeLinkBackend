@@ -1,10 +1,11 @@
-﻿using TradeLinkBackend.Domain.Dtos;
+﻿using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Billing;
 using TradeLinkBackend.Repositories.Billing.Interfaces;
 
 namespace TradeLinkBackend.Repositories.Billing.Repository;
 
-public class InvoiceRepository : IInvoiceRepository
+public class InvoiceRepository(ApplicationDbContext context) : IInvoiceRepository
 {
     public Task AddAsync(Invoice invoice, CancellationToken cancellationToken)
     {

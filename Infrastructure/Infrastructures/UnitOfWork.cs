@@ -11,6 +11,7 @@ using TradeLinkBackend.Repositories.Organization.Repository;
 using TradeLinkBackend.Repositories.Purchase.Interfaces;
 using TradeLinkBackend.Repositories.Purchase.Repository;
 using TradeLinkBackend.Repositories.RFQ.Interfaces;
+using TradeLinkBackend.Repositories.RFQ.Repository;
 using TradeLinkBackend.Repositories.Shipments.Interfaces;
 using TradeLinkBackend.Repositories.Shipments.Repository;
 using TradeLinkBackend.Repositories.Trading.Interfaces;
@@ -35,7 +36,7 @@ public sealed class UnitOfWork : IUnitOfWork
         PurchaseOrders = new PurchaseOrderRepository(_context);
         OrderApprovalLogs = new OrderApprovalLogRepository(_context);
         Shipments = new ShipmentRepository(_context);
-        RfqRequests = new RfqRepository(_context);
+        RfqRequests = new RfqRequestRepository(_context);
         Invoices = new InvoiceRepository(_context);
         Notifications = new NotificationRepository(_context);
     }

@@ -28,8 +28,9 @@ public interface IRoleService
     /// <summary>
     /// Update role by id async
     /// </summary>
-    /// <param name="role"></param>
+    /// <param name="roleId"></param>
+    /// <param name="requestDto"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task UpdateRoleByIdAsync(Guid roleId, Role role, CancellationToken cancellationToken);
+    Task UpdateRoleByIdAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken);
 }

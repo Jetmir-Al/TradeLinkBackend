@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Data;
 using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -30,11 +31,12 @@ public class RoleRepository(ApplicationDbContext db) : IRoleRepository
             .Where(data => data.Id == roleId)
             .ExecuteDeleteAsync(cancellationToken);
 
-    public async Task UpdateRoleAsync(Role role, CancellationToken cancellationToken)
+    public async Task UpdateRoleAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken)
        => await db.Roles
-            .Where(data => data.Id == role.Id)
+            .Where(data => data.Id == roleId)
             .ExecuteUpdateAsync(data => 
-                data.SetProperty(d => d, role), 
+                data.SetProperty(d => d.Name, requestDto.Name)
+                     .SetProperty(d => d.Description, requestDto.Description),
             cancellationToken);
 
 }

@@ -1,10 +1,11 @@
-﻿using TradeLinkBackend.Domain.Dtos;
+﻿using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.RFQ;
 using TradeLinkBackend.Repositories.RFQ.Interfaces;
 
 namespace TradeLinkBackend.Repositories.RFQ.Repository;
 
-public class RfqRequestRepository : IRfqRepository
+public class RfqRequestRepository(ApplicationDbContext context) : IRfqRepository
 {
     public Task AddAsync(RfqRequest rfqRequest, CancellationToken cancellationToken)
     {

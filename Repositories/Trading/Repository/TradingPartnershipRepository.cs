@@ -1,10 +1,11 @@
-﻿using TradeLinkBackend.Domain.Dtos;
+﻿using TradeLinkBackend.Domain.Data;
+using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Trading;
 using TradeLinkBackend.Repositories.Trading.Interfaces;
 
 namespace TradeLinkBackend.Repositories.Trading.Repository;
 
-public class TradingPartnershipRepository : ITradingPartnershipRepository
+public class TradingPartnershipRepository(ApplicationDbContext context) : ITradingPartnershipRepository
 {
     public Task AddAsync(TradingPartnership partnership, CancellationToken cancellationToken)
     {

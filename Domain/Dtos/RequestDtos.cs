@@ -116,6 +116,12 @@ public sealed record UpdateTeamMemberRequestDto(string FullName, decimal? Approv
 /// <param name="Description"></param>
 public sealed record CreateRoleRequestDto(string Name, string Description);
 /// <summary>
+/// Update role request dto
+/// </summary>
+/// <param name="Name"></param>
+/// <param name="Description"></param>
+public sealed record UpdateRoleRequestDto(string Name, string Description);
+/// <summary>
 /// Add warehouse request
 /// </summary>
 /// <param name="Name"></param>

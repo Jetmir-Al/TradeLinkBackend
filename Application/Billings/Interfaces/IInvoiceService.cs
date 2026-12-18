@@ -1,12 +1,12 @@
 ﻿using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Billing;
 
-namespace TradeLinkBackend.Application.Biling.Interfaces;
+namespace TradeLinkBackend.Application.Billings.Interfaces;
 
-public interface IInvocieService
+public interface IInvoiceService
 {
     /// <summary>
-    /// Get invoices async
+    /// Get invoices paginated async
     /// </summary>
     /// <param name="filter"></param>
     /// <param name="cancellationToken"></param>

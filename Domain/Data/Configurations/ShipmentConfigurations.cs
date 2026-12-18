@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using TradeLinkBackend.Domain.Models.Invoice;
+using TradeLinkBackend.Domain.Models.Billing;
 using TradeLinkBackend.Domain.Models.Notifications;
 using TradeLinkBackend.Domain.Models.RFQ;
 using TradeLinkBackend.Domain.Models.Shipments;
