@@ -355,7 +355,7 @@ public static class DbInitializer
             Category = NotificationCategory.OrderAndApproval,
             Title = "Approval Required: PO-2026-8902 ($4,070.00)",
             Message = "David Kim submitted PO-2026-8902 for 50x SMC Solenoid Valves, exceeding his $2,500 approval limit.",
-            ActionUrl = "/orders?po=PO-2026-8902",
+            ActionUrl = "/purchase-orders?po=PO-2026-8902",
             IsRead = false,
             CreatedAt = now.AddHours(-4)
         };

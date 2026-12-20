@@ -57,6 +57,11 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         // Prevents duplicate role names within the same tenant
         builder.HasIndex(r => new { r.TenantId, r.Name }).IsUnique();
 
+        builder.Property(r => r.Permissions)
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'[]'::jsonb");
+
+
         builder.HasOne(r => r.Tenant)
                .WithMany(t => t.Roles)
                .HasForeignKey(r => r.TenantId)
@@ -81,4 +86,26 @@ public class WarehouseConfiguration : IEntityTypeConfiguration<Warehouse>
                .HasForeignKey(w => w.TenantId)
                .OnDelete(DeleteBehavior.Cascade);
     }
+}
+
+
+public static class TradeLinkPermissions
+{
+    public const string OrdersView = "orders.view";
+    public const string OrdersCreate = "orders.create";
+    public const string OrdersApprove = "orders.approve";
+    public const string OrdersCancelDispute = "orders.cancel_dispute";
+    public const string CatalogManage = "catalog.manage";
+    public const string ShipmentsManage = "shipments.manage";
+    public const string BillingView = "billing.view";
+    public const string BillingPayVoid = "billing.pay_void";
+    public const string PartnersManage = "partners.manage";
+    public const string OrgManage = "org.manage";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        OrdersView, OrdersCreate, OrdersApprove, OrdersCancelDispute,
+        CatalogManage, ShipmentsManage, BillingView, BillingPayVoid,
+        PartnersManage, OrgManage
+    };
 }

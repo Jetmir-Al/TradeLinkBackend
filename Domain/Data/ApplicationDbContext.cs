@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TradeLinkBackend.Domain.Models.Auth;
 using TradeLinkBackend.Domain.Models.Billing;
 using TradeLinkBackend.Domain.Models.Catalog;
 using TradeLinkBackend.Domain.Models.Notifications;
@@ -29,6 +30,12 @@ public class ApplicationDbContext : DbContext
     {
         _tenantContext = tenantContext;
     }
+
+    // Authentication & Authorization
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+
+    // Organization & Users
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();

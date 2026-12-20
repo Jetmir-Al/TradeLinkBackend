@@ -17,7 +17,7 @@ namespace TradeLinkBackend.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -35,6 +35,63 @@ namespace TradeLinkBackend.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("UserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("TradeLinkBackend.Domain.Models.Billing.Invoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AmountPaid")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("BuyerTenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset>("IssueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PurchaseOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SupplierTenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("WireReferenceNumber")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerTenantId");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("PurchaseOrderId");
+
+                    b.HasIndex("SupplierTenantId");
+
+                    b.ToTable("Invoices");
                 });
 
             modelBuilder.Entity("TradeLinkBackend.Domain.Models.Catalog.Category", b =>
@@ -148,63 +205,6 @@ namespace TradeLinkBackend.Migrations
                     b.ToTable("ProductPriceTiers");
                 });
 
-            modelBuilder.Entity("TradeLinkBackend.Domain.Models.Invoice.Invoice", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("AmountPaid")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<Guid>("BuyerTenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("DueDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("InvoiceNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTimeOffset>("IssueDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset?>("PaidAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("PurchaseOrderId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("SupplierTenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("TotalAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<string>("WireReferenceNumber")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BuyerTenantId");
-
-                    b.HasIndex("InvoiceNumber")
-                        .IsUnique();
-
-                    b.HasIndex("PurchaseOrderId");
-
-                    b.HasIndex("SupplierTenantId");
-
-                    b.ToTable("Invoices");
-                });
-
             modelBuilder.Entity("TradeLinkBackend.Domain.Models.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -269,6 +269,12 @@ namespace TradeLinkBackend.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.PrimitiveCollection<string>("Permissions")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid");
@@ -882,6 +888,33 @@ namespace TradeLinkBackend.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TradeLinkBackend.Domain.Models.Billing.Invoice", b =>
+                {
+                    b.HasOne("TradeLinkBackend.Domain.Models.Organization.Tenant", "BuyerTenant")
+                        .WithMany()
+                        .HasForeignKey("BuyerTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TradeLinkBackend.Domain.Models.Purchase.PurchaseOrder", "PurchaseOrder")
+                        .WithMany()
+                        .HasForeignKey("PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TradeLinkBackend.Domain.Models.Organization.Tenant", "SupplierTenant")
+                        .WithMany()
+                        .HasForeignKey("SupplierTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BuyerTenant");
+
+                    b.Navigation("PurchaseOrder");
+
+                    b.Navigation("SupplierTenant");
+                });
+
             modelBuilder.Entity("TradeLinkBackend.Domain.Models.Catalog.Product", b =>
                 {
                     b.HasOne("TradeLinkBackend.Domain.Models.Catalog.Category", "Category")
@@ -910,33 +943,6 @@ namespace TradeLinkBackend.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
-                });
-
-            modelBuilder.Entity("TradeLinkBackend.Domain.Models.Invoice.Invoice", b =>
-                {
-                    b.HasOne("TradeLinkBackend.Domain.Models.Organization.Tenant", "BuyerTenant")
-                        .WithMany()
-                        .HasForeignKey("BuyerTenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("TradeLinkBackend.Domain.Models.Purchase.PurchaseOrder", "PurchaseOrder")
-                        .WithMany()
-                        .HasForeignKey("PurchaseOrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("TradeLinkBackend.Domain.Models.Organization.Tenant", "SupplierTenant")
-                        .WithMany()
-                        .HasForeignKey("SupplierTenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("BuyerTenant");
-
-                    b.Navigation("PurchaseOrder");
-
-                    b.Navigation("SupplierTenant");
                 });
 
             modelBuilder.Entity("TradeLinkBackend.Domain.Models.Notifications.Notification", b =>

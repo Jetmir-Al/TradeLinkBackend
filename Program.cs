@@ -13,6 +13,7 @@ using TradeLinkBackend.Domain.Data.Common;
 using TradeLinkBackend.Infrastructure;
 using TradeLinkBackend.Infrastructure.Infrastructures;
 using TradeLinkBackend.Infrastructure.Interfaces;
+using TradeLinkBackend.Middlewares;
 using TradeLinkBackend.Repositories.Billing.Interfaces;
 using TradeLinkBackend.Repositories.Billing.Repository;
 using TradeLinkBackend.Repositories.Catalog.Interfaces;
@@ -55,6 +56,7 @@ builder.Services.AddScoped<IOrderApprovalLogRepository, OrderApprovalLogReposito
 builder.Services.AddScoped<ITradingPartnershipRepository, TradingPartnershipRepository>();
 builder.Services.AddScoped<IRfqRepository, RfqRequestRepository>();
 
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
 builder.Services.AddScoped<IShipmentRepository, ShipmentRepository>();
 
@@ -71,9 +73,14 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 
-builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+
+var secretKey = jwtSettings["SecretKey"]
+    ?? throw new InvalidOperationException("JwtSettings:SecretKey is missing.");
+
+builder.Services.AddSingleton<JwtTokenGenerator>();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -90,6 +97,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>()
@@ -97,7 +107,7 @@ var allowedOrigins = builder.Configuration
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(name: "JesterTechPolicy",
+    options.AddPolicy(name: "TradeLinkPolicy",
                       policy =>
                       {
                           policy.WithOrigins(allowedOrigins)
@@ -109,7 +119,6 @@ builder.Services.AddCors(options =>
 
 
 builder.Services.AddAuthorization();
-
 
 
 var app = builder.Build();
@@ -126,6 +135,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseExceptionHandler();
+app.UseCors("TradeLinkPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();
