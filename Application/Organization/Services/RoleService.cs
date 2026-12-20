@@ -38,7 +38,11 @@ public class RoleService(
     => roleRepository.RemoveAsync(roleId, cancellationToken);
 
     public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken cancellationToken)
-    => await roleRepository.GetAvailableRolesAsync(cancellationToken);
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+        return await roleRepository.GetAvailableRolesAsync(tenantId, cancellationToken);
+    }
 
     public async Task UpdateRoleByIdAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken)
      => await roleRepository.UpdateRoleAsync(roleId, requestDto, cancellationToken);

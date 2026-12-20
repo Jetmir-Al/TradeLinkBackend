@@ -43,11 +43,17 @@ public class WarehouseService(
     => await warehouseRepository.RemoveAsync(id, cancellationToken);
 
     public async Task<IReadOnlyList<Warehouse>> GetWarehousesAsync(CancellationToken cancellationToken)
-    => await warehouseRepository.GetAllAsync(cancellationToken);
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+        return await warehouseRepository.GetAllAsync(tenantId, cancellationToken);
+    }
 
     public async Task SetDefaultWarehouseAsync(Guid id, CancellationToken cancellationToken)
     {
-        var warehouse = await warehouseRepository.GetByIdAsync(id, cancellationToken)
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+        var warehouse = await warehouseRepository.GetByIdAsync(tenantId, id, cancellationToken)
              ?? throw new KeyNotFoundException("Warehouse not found.");
 
         await warehouseRepository.ClearDefaultFlagAsync(cancellationToken);
@@ -58,9 +64,12 @@ public class WarehouseService(
 
     public async Task UpdateWarehouseAsync(Guid id, AddWarehouseRequest request, CancellationToken cancellationToken)
     {
-        var warehouse = await warehouseRepository.GetByIdAsync(id, cancellationToken)
-            ?? throw new KeyNotFoundException("Warehouse not found.");
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
+        var warehouse = await warehouseRepository.GetByIdAsync(tenantId, id, cancellationToken)
+            ?? throw new KeyNotFoundException("Warehouse not found.");
+    
         if (request.IsDefault && !warehouse.IsDefault)
             await warehouseRepository.ClearDefaultFlagAsync(cancellationToken);
 
