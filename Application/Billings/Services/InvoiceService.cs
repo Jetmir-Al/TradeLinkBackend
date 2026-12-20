@@ -70,7 +70,7 @@ public class InvoiceService(
             Category = NotificationCategory.BillingAndInvoice,
             Title = $"New Invoice Issued: {invoice.InvoiceNumber}",
             Message = $"{po.SupplierTenant.Name} issued invoice {invoice.InvoiceNumber} for {po.PoNumber} (${invoice.TotalAmount:N2}).",
-            ActionUrl = $"/billing?invoice={invoice.InvoiceNumber}",
+            ActionUrl = $"/invoice?invoice={invoice.InvoiceNumber}",
             IsRead = false,
             CreatedAt = DateTimeOffset.UtcNow
         }, cancellationToken);
@@ -119,7 +119,7 @@ public class InvoiceService(
             Category = NotificationCategory.BillingAndInvoice,
             Title = $"Payment Received: {invoice.InvoiceNumber}",
             Message = $"Wire remittance ({invoice.WireReferenceNumber}) of ${request.AmountPaid:N2} recorded for {invoice.InvoiceNumber}.",
-            ActionUrl = $"/billing?invoice={invoice.InvoiceNumber}",
+            ActionUrl = $"/invoice?invoice={invoice.InvoiceNumber}",
             IsRead = false,
             CreatedAt = DateTimeOffset.UtcNow
         }, cancellationToken);

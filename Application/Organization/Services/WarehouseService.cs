@@ -17,7 +17,7 @@ public class WarehouseService(
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        var existing = await warehouseRepository.GetAllAsync(cancellationToken);
+        var existing = await warehouseRepository.GetAllAsync(tenantId, cancellationToken);
         var shouldBeDefault = request.IsDefault || existing.Count == 0;
 
         if (shouldBeDefault)

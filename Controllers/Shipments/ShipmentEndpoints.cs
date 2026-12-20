@@ -17,7 +17,7 @@ public class ShipmentEndpoints(IShipmentService shipmentService) : ControllerBas
         return Ok(shipmentDetails);
     }
 
-    [HttpGet("{id:guid}/manifest")]
+    [HttpGet("{shipmentId:guid}/manifest")]
     [ProducesResponseType(typeof(Shipment), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetShipmentManifestAsync([FromRoute] Guid shipmentId, CancellationToken cancellationToken)
     {

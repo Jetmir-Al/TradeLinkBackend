@@ -39,5 +39,11 @@ public interface IUserService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task RemoveMemberAsync(Guid userId, CancellationToken cancellationToken);
-
+    /// <summary>
+    /// Register user 
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task RegisterUserAsync(RegisterUserRequestDto request, CancellationToken cancellationToken);
 }

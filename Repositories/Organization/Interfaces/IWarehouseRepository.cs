@@ -7,16 +7,18 @@ public interface IWarehouseRepository
     /// <summary>
     /// Lists all warehouses for the current tenant (ordered with IsDefault first).
     /// </summary>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Warehouse>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Warehouse>> GetAllAsync(Guid tenantId, CancellationToken cancellationToken);
     /// <summary>
     /// Fetch specific warehouse details before editing or snapshotting address onto a PurchaseOrder.
     /// </summary>
+    /// <param name="tenantId"></param>
     /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Warehouse?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<Warehouse?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken cancellationToken);
     /// <summary>
     /// Pre-selects the default receiving warehouse in Quick Order / Checkout.
     /// </summary>

@@ -110,6 +110,15 @@ public sealed record InviteTeamMemberRequestDto(
 public sealed record UpdateTeamMemberRequestDto(string FullName, decimal? ApprovalLimit, IReadOnlyList<Guid> RoleIds);
 
 /// <summary>
+/// Register user request dto
+/// </summary>
+/// <param name="FullName"></param>
+/// <param name="Email"></param>
+/// <param name="Password"></param>
+/// <param name="ApprovalLimit"></param>
+/// <param name="RoleIds"></param>
+public sealed record RegisterUserRequestDto(string FullName, string Email, string Password, decimal? ApprovalLimit, IReadOnlyList<Guid> RoleIds);
+/// <summary>
 /// Create role request dto
 /// </summary>
 /// <param name="Name"></param>

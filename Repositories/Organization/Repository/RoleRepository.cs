@@ -10,21 +10,21 @@ namespace TradeLinkBackend.Repositories.Organization.Repository;
 
 public class RoleRepository(ApplicationDbContext db) : IRoleRepository
 {
-    public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(Guid tenantId, CancellationToken cancellationToken)
         => await db.Roles
             .AsNoTracking()
-            .OrderBy(r => r.TenantId != null)
+            .OrderBy(r => r.TenantId != null || r.TenantId == tenantId)
             .ThenBy(r => r.Name)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
-    public Task<Role?> GetByIdAsync(Guid id, CancellationToken ct = default)
-        => db.Roles.FirstOrDefaultAsync(r => r.Id == id, ct);
+    public Task<Role?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        => db.Roles.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
-    public Task<Role?> GetByNameAsync(string name, CancellationToken ct = default)
-        => db.Roles.FirstOrDefaultAsync(r => r.Name == name, ct);
+    public Task<Role?> GetByNameAsync(string name, CancellationToken cancellationToken)
+        => db.Roles.FirstOrDefaultAsync(r => r.Name == name, cancellationToken);
 
-    public async Task AddAsync(Role role, CancellationToken ct = default)
-        => await db.Roles.AddAsync(role, ct);
+    public async Task AddAsync(Role role, CancellationToken cancellationToken)
+        => await db.Roles.AddAsync(role, cancellationToken);
 
     public async Task RemoveAsync(Guid roleId, CancellationToken cancellationToken) => 
         await db.Roles

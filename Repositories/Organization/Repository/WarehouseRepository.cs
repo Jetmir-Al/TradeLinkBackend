@@ -8,16 +8,17 @@ namespace TradeLinkBackend.Repositories.Organization.Repository;
 
 public class WarehouseRepository(ApplicationDbContext db) : IWarehouseRepository
 {
-    public async Task<IReadOnlyList<Warehouse>> GetAllAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<Warehouse>> GetAllAsync(Guid tenantId, CancellationToken ct = default)
         => await db.Warehouses
             .AsNoTracking()
+            .Where(w => w.TenantId == tenantId)
             .OrderByDescending(w => w.IsDefault)
             .ThenBy(w => w.Name)
             .ToListAsync(ct);
 
-    public Task<Warehouse?> GetByIdAsync(Guid id, CancellationToken ct = default)
+    public Task<Warehouse?> GetByIdAsync(Guid tenantId, Guid id, CancellationToken ct = default)
         => db.Warehouses
-            .FirstOrDefaultAsync(w => w.Id == id, ct);
+            .FirstOrDefaultAsync(w => w.TenantId == tenantId && w.Id == id, ct);
 
     public Task<Warehouse?> GetDefaultWarehouseAsync(CancellationToken ct = default)
         => db.Warehouses
@@ -39,9 +40,12 @@ public class WarehouseRepository(ApplicationDbContext db) : IWarehouseRepository
             .ExecuteDeleteAsync(cancellationToken);
 
     public async Task UpdateAsync(Warehouse warehouse, CancellationToken cancellationToken)
-        => await db.Warehouses
-            .Where(data => data.Id == warehouse.Id)
-            .ExecuteUpdateAsync(data =>
-                data.SetProperty(d => d, warehouse),
-            cancellationToken);
+    {
+        //left to update
+        //await db.Warehouses
+        //    .Where(data => data.Id == warehouse.Id)
+        //    .ExecuteUpdateAsync(data =>
+        //        data.SetProperty(d => d, warehouse),
+        //    cancellationToken);
+    }
 }

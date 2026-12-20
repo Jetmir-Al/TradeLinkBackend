@@ -7,12 +7,28 @@ namespace TradeLinkBackend.Repositories.Billing.Repository;
 
 public class InvoiceRepository(ApplicationDbContext context) : IInvoiceRepository
 {
-    public Task AddAsync(Invoice invoice, CancellationToken cancellationToken)
+    public async Task AddAsync(Invoice invoice, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var strategy = context.Database.CreateExecutionStrategy();
+
+        //await strategy.ExecuteAsync(async () =>
+        //{
+        //    using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        //    try
+        //    {
+        //        await context.Invoices.AddAsync(invoice, cancellationToken);
+        //        await context.SaveChangesAsync(cancellationToken);
+        //        await transaction.CommitAsync(cancellationToken);
+        //    }
+        //    catch
+        //    {
+        //        await transaction.RollbackAsync(cancellationToken);
+        //        throw;
+        //    }
+        //}, cancellationToken);
     }
 
-    public Task<string> GenerateNextInvoiceNumberAsync(int year, CancellationToken cancellationToken)
+    public async Task<string> GenerateNextInvoiceNumberAsync(int year, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

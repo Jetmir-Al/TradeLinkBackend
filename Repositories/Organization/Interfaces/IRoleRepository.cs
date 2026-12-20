@@ -8,9 +8,10 @@ public interface IRoleRepository
     /// <summary>
     /// Returns both global roles (TenantId == null) and custom roles created by the current tenant (handled automatically by your global query filter).
     /// </summary>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Role>> GetAvailableRolesAsync(Guid tenantId,CancellationToken cancellationToken);
     /// <summary>
     /// Fetch a role before assigning it to a User or editing its description.
     /// </summary>
