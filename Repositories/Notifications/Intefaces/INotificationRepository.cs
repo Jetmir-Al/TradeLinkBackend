@@ -6,14 +6,15 @@ namespace TradeLinkBackend.Repositories.Notifications.Intefaces;
 public interface INotificationRepository
 {
     /// <summary>
-    /// Fetches notifications where TenantId == tenantId and (UserId == null || UserId == userId), ordered newest first, with optional Category and UnreadOnly filters.
+    /// Projects notifications where TenantId == tenantId and (UserId == null || UserId == userId), newest first,
+    /// with optional Category and UnreadOnly filters and pagination.
     /// </summary>
-    /// <param name="tenantId"></param>
+    /// /// <param name="tenantId"></param>
     /// <param name="userId"></param>
     /// <param name="filter"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<PagedResult<Notification>> GetUserNotificationsAsync(Guid tenantId, Guid userId, NotificationFilterParams filter, CancellationToken cancellationToken);
+    Task<PagedResult<NotificationDto>> GetUserNotificationsAsync(Guid tenantId, Guid userId, NotificationFilterParams filter, CancellationToken cancellationToken);
     /// <summary>
     /// Powers the red unread counter badge on the Top Navbar bell icon.
     /// </summary>
@@ -28,14 +29,14 @@ public interface INotificationRepository
     /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Notification?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<NotificationDto?> GetByIdAsync(Guid id, Guid tenantId, Guid userId, CancellationToken cancellationToken);
     /// <summary>
     /// Marks an individual notification IsRead = true when clicked
     /// </summary>
     /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task MarkAsReadAsync(Guid id, CancellationToken cancellationToken);
+    Task<bool> MarkAsReadAsync(Guid id, Guid tenantId, Guid userId, CancellationToken cancellationToken);
     /// <summary>
     /// Bulk updates (ExecuteUpdateAsync) all unread notifications for the user/tenant when clicking "Mark all as read".
     /// </summary>
@@ -51,5 +52,4 @@ public interface INotificationRepository
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task AddAsync(Notification notification, CancellationToken cancellationToken);
-
 }

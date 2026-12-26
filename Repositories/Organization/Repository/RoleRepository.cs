@@ -1,42 +1,69 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System.Data;
 using TradeLinkBackend.Domain.Data;
 using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TradeLinkBackend.Repositories.Organization.Repository;
 
-public class RoleRepository(ApplicationDbContext db) : IRoleRepository
+public class RoleRepository(ApplicationDbContext context) : IRoleRepository
 {
-    public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(Guid tenantId, CancellationToken cancellationToken)
-        => await db.Roles
+    public async Task<IReadOnlyList<RoleDto>> GetAvailableRolesAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        await context.Roles
             .AsNoTracking()
-            .OrderBy(r => r.TenantId != null || r.TenantId == tenantId)
+            .Where(r => r.TenantId == null || r.TenantId == tenantId)
+            .OrderBy(r => r.TenantId != null)
             .ThenBy(r => r.Name)
+            .Select(r => new RoleDto(r.Id, r.Name, r.Description, r.TenantId == null, r.Permissions))
             .ToListAsync(cancellationToken);
 
-    public Task<Role?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-        => db.Roles.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+    public Task<bool> ExistsByNameAsync(string name, Guid tenantId, Guid? excludeRoleId, CancellationToken cancellationToken)
+    {
+        var query = context.Roles
+            .Where(r => r.Name == name && (r.TenantId == null || r.TenantId == tenantId));
 
-    public Task<Role?> GetByNameAsync(string name, CancellationToken cancellationToken)
-        => db.Roles.FirstOrDefaultAsync(r => r.Name == name, cancellationToken);
+        if (excludeRoleId is { } roleId)
+            query = query.Where(r => r.Id != roleId);
 
-    public async Task AddAsync(Role role, CancellationToken cancellationToken)
-        => await db.Roles.AddAsync(role, cancellationToken);
+        return query.AnyAsync(cancellationToken);
+    }
 
-    public async Task RemoveAsync(Guid roleId, CancellationToken cancellationToken) => 
-        await db.Roles
-            .Where(data => data.Id == roleId)
-            .ExecuteDeleteAsync(cancellationToken);
-
-    public async Task UpdateRoleAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken)
-       => await db.Roles
-            .Where(data => data.Id == roleId)
-            .ExecuteUpdateAsync(data => 
-                data.SetProperty(d => d.Name, requestDto.Name)
-                     .SetProperty(d => d.Description, requestDto.Description),
+    public Task<Role?> GetForUpdateAsync(Guid roleId, Guid tenantId, CancellationToken cancellationToken) =>
+        context.Roles.FirstOrDefaultAsync(
+            r => r.Id == roleId && (r.TenantId == null || r.TenantId == tenantId),
             cancellationToken);
 
+    public async Task<IReadOnlyList<Role>> GetByIdsAsync(IReadOnlyCollection<Guid> roleIds, Guid tenantId, CancellationToken cancellationToken)
+    {
+        if (roleIds.Count == 0)
+            return [];
+
+        return await context.Roles
+            .Where(r => roleIds.Contains(r.Id) && (r.TenantId == null || r.TenantId == tenantId))
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<Role?> GetSystemRoleByNameAsync(string name, CancellationToken cancellationToken) =>
+        context.Roles.FirstOrDefaultAsync(r => r.TenantId == null && r.Name == name, cancellationToken);
+
+    public async Task AddAsync(Role role, CancellationToken cancellationToken) =>
+        await context.Roles.AddAsync(role, cancellationToken);
+
+    public Task UpdateAsync(Role role, CancellationToken cancellationToken)
+    {
+        // execute update async
+        if (context.Entry(role).State == EntityState.Detached)
+            context.Roles.Update(role);
+
+        return Task.CompletedTask;
+    }
+
+    public async Task<bool> RemoveAsync(Guid roleId, Guid tenantId, CancellationToken cancellationToken)
+    {
+        var affected = await context.Roles
+            .Where(r => r.Id == roleId && r.TenantId == tenantId)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return affected > 0;
+    }
 }

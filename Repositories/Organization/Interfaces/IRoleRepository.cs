@@ -6,46 +6,64 @@ namespace TradeLinkBackend.Repositories.Organization.Interfaces;
 public interface IRoleRepository
 {
     /// <summary>
-    /// Returns both global roles (TenantId == null) and custom roles created by the current tenant (handled automatically by your global query filter).
+    /// Projects global roles (TenantId == null) and tenant-specific roles available to the tenant.
     /// </summary>
     /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Role>> GetAvailableRolesAsync(Guid tenantId,CancellationToken cancellationToken);
+    Task<IReadOnlyList<RoleDto>> GetAvailableRolesAsync(Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>
-    /// Fetch a role before assigning it to a User or editing its description.
+    /// Uniqueness check for role names across system roles and the tenant's custom roles.
     /// </summary>
-    /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<Role?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
-    /// <summary>
-    /// Lookup default "Admin" role during initial company registration.
-    /// </summary>
+    /// <param name="excludeRoleId"></param>
     /// <param name="name"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<Role?> GetByNameAsync(string name, CancellationToken cancellationToken);
+    /// <param name="tenantId"></param>
+    Task<bool> ExistsByNameAsync(string name, Guid tenantId, Guid? excludeRoleId, CancellationToken cancellationToken);
+
     /// <summary>
-    /// Create a custom tenant-specific role in Organization Settings.
+    /// Loads the tracked role (system or tenant-owned) for editing/deletion guards.
+    /// </summary>
+    /// <param name="tenantId"></param>
+    /// <param name="roleId"></param>
+    /// <param name="cancellationToken"></param>
+    Task<Role?> GetForUpdateAsync(Guid roleId, Guid tenantId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Loads tracked roles assigned to a tenant for user role assignment.
+    /// </summary>
+    /// <param name="roleIds"></param>
+    /// <param name="tenantId"></param>
+    /// <param name="cancellationToken"></param>
+    Task<IReadOnlyList<Role>> GetByIdsAsync(IReadOnlyCollection<Guid> roleIds, Guid tenantId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Loads the tracked global system role used during onboarding (e.g., "Admin").
+    /// </summary>
+    /// <param name="name"
+    /// <param name="cancellationToken"></param>
+    Task<Role?> GetSystemRoleByNameAsync(string name, CancellationToken cancellationToken);
+    /// <summary>
+    /// Add role async
     /// </summary>
     /// <param name="role"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task AddAsync(Role role, CancellationToken cancellationToken);
     /// <summary>
-    /// Update role
+    /// Update role async
     /// </summary>
-    /// <param name="roleId"></param>
-    /// <param name="requestDto"></param>
+    /// <param name="role"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task UpdateRoleAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken);
+    Task UpdateAsync(Role role, CancellationToken cancellationToken);
     /// <summary>
-    /// Delete a custom tenant role (guard against deleting global roles where TenantId == null).
+    /// Remove role async
     /// </summary>
     /// <param name="roleId"></param>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task RemoveAsync(Guid roleId, CancellationToken cancellationToken);
+    Task<bool> RemoveAsync(Guid roleId, Guid tenantId, CancellationToken cancellationToken);
 }
