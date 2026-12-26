@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TradeLinkBackend.Application.Organization.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Controllers.Organization;
 
@@ -9,18 +8,16 @@ namespace TradeLinkBackend.Controllers.Organization;
 [Route("api/v1/user")]
 public class UserEndpoints(IUserService userService) : ControllerBase
 {
-
     [HttpGet("current")]
-    [ProducesResponseType(typeof(User), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(CurrentUserDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCurrentUserInfoAsync(CancellationToken cancellationToken)
     {
         var userInfo = await userService.GetCurrentUserAsync(cancellationToken);
         return Ok(userInfo);
     }
 
-    
     [HttpGet("team")]
-    [ProducesResponseType(typeof(IReadOnlyList<User>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<TeamMemberDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTeamMembersAsync(CancellationToken cancellationToken)
     {
         var teamMembers = await userService.GetTeamMembersAsync(cancellationToken);
@@ -50,5 +47,4 @@ public class UserEndpoints(IUserService userService) : ControllerBase
         await userService.RemoveMemberAsync(userId, cancellationToken);
         return Ok();
     }
-
 }

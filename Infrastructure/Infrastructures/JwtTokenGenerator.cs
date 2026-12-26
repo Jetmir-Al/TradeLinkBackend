@@ -2,13 +2,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using TradeLinkBackend.Domain.Models.Organization;
+using TradeLinkBackend.Domain.Dtos;
 
 namespace TradeLinkBackend.Infrastructure.Infrastructures;
 
 public sealed class JwtTokenGenerator(IConfiguration config)
 {
-    public string GenerateToken(User user)
+    public string GenerateToken(AuthAccountDto account)
     {
         var jwtSettings = config.GetSection("JwtSettings");
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!));
@@ -16,17 +16,17 @@ public sealed class JwtTokenGenerator(IConfiguration config)
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email),
-            new("full_name", user.FullName),
-            new("tenant_id", user.TenantId.ToString()),
-            new("account_type", user.Tenant.AccountType.ToString())
+            new(JwtRegisteredClaimNames.Sub, account.Id.ToString()),
+            new(ClaimTypes.NameIdentifier, account.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, account.Email),
+            new("full_name", account.FullName),
+            new("tenant_id", account.TenantId.ToString()),
+            new("account_type", account.AccountType.ToString())
         };
 
-        foreach (var role in user.Roles)
+        foreach (var role in account.Roles)
         {
-            claims.Add(new Claim(ClaimTypes.Role, role.Name));
+            claims.Add(new Claim(ClaimTypes.Role, role));
         }
 
         var token = new JwtSecurityToken(

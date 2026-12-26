@@ -1,5 +1,4 @@
-﻿using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
-using TradeLinkBackend.Application.Shipments.Interfaces;
+﻿using TradeLinkBackend.Application.Shipments.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Enums;
 using TradeLinkBackend.Domain.Models.Notifications;
@@ -15,8 +14,8 @@ public class ShipmentService(
     ITenantContext tenantContext,
     IShipmentRepository shipmentRepository,
     IPurchaseOrderRepository purchaseOrderRepository,
-    INotificationRepository notificationRepository
-    ) : IShipmentService
+    INotificationRepository notificationRepository,
+    IUnitOfWork unitOfWork) : IShipmentService
 {
     public async Task ConfirmDeliveryPodAsync(Guid shipmentId, ConfirmDeliveryPodRequest request, CancellationToken cancellationToken)
     {
@@ -25,7 +24,7 @@ public class ShipmentService(
         var userId = tenantContext.UserId
             ?? throw new UnauthorizedAccessException("User context is missing.");
 
-        var shipment = await shipmentRepository.GetByIdWithManifestAsync(shipmentId, cancellationToken)
+        var shipment = await shipmentRepository.GetForUpdateAsync(shipmentId, tenantId, cancellationToken)
             ?? throw new KeyNotFoundException("Shipment not found.");
 
         if (shipment.BuyerTenantId != tenantId)
@@ -43,10 +42,10 @@ public class ShipmentService(
         await shipmentRepository.UpdateShipmentAsync(shipment, cancellationToken);
 
         // Check if the parent PurchaseOrder is now 100% fulfilled
-        var po = await purchaseOrderRepository.GetByIdWithDetailsAsync(shipment.PurchaseOrderId, cancellationToken);
+        var po = await purchaseOrderRepository.GetByIdWithDetailsAsync(shipment.PurchaseOrderId, tenantId, cancellationToken);
         if (po is not null)
         {
-            var allShipments = await shipmentRepository.GetByPurchaseOrderIdAsync(po.Id, cancellationToken);
+            var allShipments = await shipmentRepository.GetByPurchaseOrderIdAsync(po.Id, tenantId, cancellationToken);
             var deliveredShipmentIds = allShipments
                 .Where(s => s.Status == ShipmentStatus.Delivered || s.Id == shipment.Id)
                 .Select(s => s.Id)
@@ -59,13 +58,14 @@ public class ShipmentService(
 
             if (fullyDelivered)
             {
-                po.Status = request.Condition == ReceivingCondition.DamagedOrShort
+                var nextStatus = request.Condition == ReceivingCondition.DamagedOrShort
                     ? PurchaseOrderStatus.Disputed
                     : PurchaseOrderStatus.Delivered;
-                await purchaseOrderRepository.UpdatePurchaseAsync(po, cancellationToken);
+                await purchaseOrderRepository.UpdateStatusAsync(po.Id, tenantId, nextStatus, cancellationToken);
             }
         }
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task DispatchShipmentAsync(CreateShipmentRequest request, CancellationToken cancellationToken)
@@ -73,7 +73,7 @@ public class ShipmentService(
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        var po = await purchaseOrderRepository.GetByIdWithDetailsAsync(request.PurchaseOrderId, cancellationToken)
+        var po = await purchaseOrderRepository.GetByIdWithDetailsAsync(request.PurchaseOrderId, tenantId, cancellationToken)
             ?? throw new KeyNotFoundException("Purchase order not found.");
 
         if (po.SupplierTenantId != tenantId)
@@ -83,27 +83,38 @@ public class ShipmentService(
             throw new InvalidOperationException($"Cannot ship an order in '{po.Status}' status.");
 
         var shipmentItems = new List<ShipmentItem>();
+        var pendingQuantities = new Dictionary<Guid, int>();
+
         foreach (var line in request.Items)
         {
             var poItem = po.Items.FirstOrDefault(i => i.Id == line.PurchaseOrderItemId)
                 ?? throw new KeyNotFoundException($"PO item {line.PurchaseOrderItemId} not found.");
 
-            var alreadyShipped = poItem.ShipmentItems.Sum(si => si.QuantityShipped);
+            var alreadyShipped = poItem.ShipmentItems.Sum(si => si.QuantityShipped)
+                                 + pendingQuantities.GetValueOrDefault(poItem.Id);
             var remaining = poItem.Quantity - alreadyShipped;
 
             if (line.QuantityShipped <= 0 || line.QuantityShipped > remaining)
                 throw new InvalidOperationException(
                     $"Invalid ship quantity for {poItem.SkuSnapshot}. Remaining unshipped: {remaining}.");
 
+            pendingQuantities[poItem.Id] = pendingQuantities.GetValueOrDefault(poItem.Id) + line.QuantityShipped;
+
             shipmentItems.Add(new ShipmentItem
             {
                 Id = Guid.NewGuid(),
                 PurchaseOrderItemId = poItem.Id,
+                SkuSnapshot = poItem.SkuSnapshot,
+                ProductNameSnapshot = poItem.ProductNameSnapshot,
                 QuantityShipped = line.QuantityShipped
             });
         }
 
-        var shipmentNumber = await shipmentRepository.GenerateNextShipmentNumberAsync(DateTime.UtcNow.Year, cancellationToken);
+        var isPartial = po.Items.Any(item =>
+            item.ShipmentItems.Sum(si => si.QuantityShipped) + pendingQuantities.GetValueOrDefault(item.Id) < item.Quantity);
+
+        var now = DateTimeOffset.UtcNow;
+        var shipmentNumber = await GenerateNextShipmentNumberAsync(now.Year, cancellationToken);
 
         var shipment = new Shipment
         {
@@ -116,38 +127,68 @@ public class ShipmentService(
             TrackingNumber = request.TrackingNumber.Trim(),
             Status = ShipmentStatus.InTransit,
             TotalWeightKg = request.TotalWeightKg,
-            CreatedAt = DateTimeOffset.UtcNow,
+            IsPartialShipment = isPartial,
+            DispatchedAt = now,
+            CreatedAt = now,
             Items = shipmentItems
         };
 
-        po.Status = PurchaseOrderStatus.InTransit;
-        await purchaseOrderRepository.UpdatePurchaseAsync(po, cancellationToken);
+        await purchaseOrderRepository.UpdateStatusAsync(po.Id, tenantId, PurchaseOrderStatus.InTransit, cancellationToken);
         await shipmentRepository.AddAsync(shipment, cancellationToken);
 
         await notificationRepository.AddAsync(new Notification
         {
+            Id = Guid.NewGuid(),
             TenantId = po.BuyerTenantId,
             Category = NotificationCategory.OrderAndApproval,
             Title = $"Shipment Dispatched: {shipment.ShipmentNumber}",
             Message = $"{po.SupplierTenant.Name} shipped {shipment.ShipmentNumber} ({shipment.CarrierName} • {shipment.TrackingNumber}) for {po.PoNumber}.",
             ActionUrl = $"/shipments?shipment={shipment.ShipmentNumber}",
             IsRead = false,
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = now
         }, cancellationToken);
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<ShipmentDashboardStats> GetLogisticsStatsAsync(CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
-        return null;
-        //return await shipmentRepository.GetLogisticsSummaryStatsAsync(tenantId, cancellationToken);
+
+        return await shipmentRepository.GetLogisticsSummaryStatsAsync(tenantId, cancellationToken);
     }
 
-    public async Task<Shipment> GetShipmentManifestAsync(Guid id, CancellationToken cancellationToken)
-    => await shipmentRepository.GetByIdWithManifestAsync(id, cancellationToken);
+    public async Task<ShipmentDetailDto> GetShipmentManifestAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-    public async Task<PagedResult<Shipment>> GetShipmentsAsync(ShipmentFilterParams filter, CancellationToken cancellationToken)
-    => await shipmentRepository.GetPagedShipmentsAsync(filter, cancellationToken);
+        return await shipmentRepository.GetByIdWithManifestAsync(id, tenantId, cancellationToken)
+            ?? throw new KeyNotFoundException("Shipment not found.");
+    }
+
+    public async Task<PagedResult<ShipmentListItemDto>> GetShipmentsAsync(
+        ShipmentFilterParams filter, CancellationToken cancellationToken)
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+
+        return await shipmentRepository.GetPagedShipmentsAsync(filter, tenantId, cancellationToken);
+    }
+
+    private async Task<string> GenerateNextShipmentNumberAsync(int year, CancellationToken cancellationToken)
+    {
+        var latest = await shipmentRepository.GetLatestShipmentNumberAsync(year, cancellationToken);
+        var next = 3001;
+
+        if (latest is not null)
+        {
+            var lastDash = latest.LastIndexOf('-');
+            if (lastDash >= 0 && int.TryParse(latest[(lastDash + 1)..], out var sequence))
+                next = sequence + 1;
+        }
+
+        return $"SHP-{year}-{next:D4}";
+    }
 }

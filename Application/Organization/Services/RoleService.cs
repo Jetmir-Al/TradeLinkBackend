@@ -1,5 +1,4 @@
-﻿using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
-using TradeLinkBackend.Application.Organization.Interfaces;
+﻿using TradeLinkBackend.Application.Organization.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Infrastructure.Interfaces;
@@ -9,41 +8,67 @@ namespace TradeLinkBackend.Application.Organization.Services;
 
 public class RoleService(
     ITenantContext tenantContext,
-    IRoleRepository roleRepository
-    ) : IRoleService
+    IRoleRepository roleRepository,
+    IUnitOfWork unitOfWork) : IRoleService
 {
     public async Task CreateCustomRoleAsync(CreateRoleRequestDto request, CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        var existing = await roleRepository.GetByNameAsync(request.Name.Trim(), cancellationToken);
-        if (existing is not null)
-            throw new InvalidOperationException($"Role '{request.Name}' already exists.");
+        var name = request.Name.Trim();
+        if (await roleRepository.ExistsByNameAsync(name, tenantId, excludeRoleId: null, cancellationToken))
+            throw new InvalidOperationException($"Role '{name}' already exists.");
 
         var role = new Role
         {
             Id = Guid.NewGuid(),
             TenantId = tenantId,
-            Name = request.Name.Trim(),
+            Name = name,
             Description = request.Description.Trim(),
             CreatedAt = DateTimeOffset.UtcNow
         };
 
         await roleRepository.AddAsync(role, cancellationToken);
-
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public Task DeleteCustomRoleAsync(Guid roleId, CancellationToken cancellationToken)
-    => roleRepository.RemoveAsync(roleId, cancellationToken);
-
-    public async Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken cancellationToken)
+    public async Task DeleteCustomRoleAsync(Guid roleId, CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+
+        if (!await roleRepository.RemoveAsync(roleId, tenantId, cancellationToken))
+            throw new KeyNotFoundException("Role not found.");
+    }
+
+    public async Task<IReadOnlyList<RoleDto>> GetAvailableRolesAsync(CancellationToken cancellationToken)
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+
         return await roleRepository.GetAvailableRolesAsync(tenantId, cancellationToken);
     }
 
     public async Task UpdateRoleByIdAsync(Guid roleId, UpdateRoleRequestDto requestDto, CancellationToken cancellationToken)
-     => await roleRepository.UpdateRoleAsync(roleId, requestDto, cancellationToken);
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+
+        var role = await roleRepository.GetForUpdateAsync(roleId, tenantId, cancellationToken)
+            ?? throw new KeyNotFoundException("Role not found.");
+
+        if (role.TenantId is null)
+            throw new InvalidOperationException("System roles cannot be modified.");
+
+        var name = requestDto.Name.Trim();
+        if (await roleRepository.ExistsByNameAsync(name, tenantId, roleId, cancellationToken))
+            throw new InvalidOperationException($"Role '{name}' already exists.");
+
+        role.Name = name;
+        role.Description = requestDto.Description.Trim();
+
+        await roleRepository.UpdateAsync(role, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
 }

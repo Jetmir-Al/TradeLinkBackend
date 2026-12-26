@@ -192,3 +192,50 @@ public sealed record ConfirmDeliveryPodRequest(
 );
 
 
+
+
+
+
+public sealed record LoginRequest(string Email, string Password);
+
+public sealed record RegisterRequest(
+    string CompanyName,
+    string TaxVatId,
+    AccountType AccountType,
+    string Address,
+    string City,
+    string Country,
+    string PostalCode,
+    string FullName,
+    string Email,
+    string Password
+);
+
+public sealed record RefreshRequest(string? RefreshToken);
+public sealed record LogoutRequest(string? RefreshToken);
+public sealed record ForgotPasswordRequest(string Email);
+public sealed record ResetPasswordRequest(string Email, string Token, string NewPassword);
+
+public sealed record AuthUserDto(
+    Guid Id,
+    string FullName,
+    string Email,
+    decimal? ApprovalLimit,
+    IReadOnlyList<string> Roles
+);
+
+public sealed record AuthTenantDto(
+    Guid Id,
+    string Name,
+    string AccountType,
+    string DefaultCurrency,
+    decimal? CreditLimit,
+    decimal? AvailableCredit
+);
+
+public sealed record AuthResponse(
+    string AccessToken,
+    DateTimeOffset ExpiresAt,
+    AuthUserDto User,
+    AuthTenantDto Tenant
+);

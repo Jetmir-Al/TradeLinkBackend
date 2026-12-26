@@ -1,5 +1,4 @@
 ﻿using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Application.Organization.Interfaces;
 
@@ -10,7 +9,7 @@ public interface IWarehouseService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Warehouse>> GetWarehousesAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<WarehouseDto>> GetWarehousesAsync(CancellationToken cancellationToken);
     /// <summary>
     /// Create ware house
     /// </summary>
@@ -40,5 +39,4 @@ public interface IWarehouseService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task DeleteWarehouseAsync(Guid id, CancellationToken cancellationToken);
-
 }

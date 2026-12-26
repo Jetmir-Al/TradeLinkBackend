@@ -1,5 +1,4 @@
 ﻿using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Billing;
 
 namespace TradeLinkBackend.Application.Billings.Interfaces;
 
@@ -11,14 +10,14 @@ public interface IInvoiceService
     /// <param name="filter"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<PagedResult<Invoice>> GetInvoicesAsync(InvoiceFilterParams filter, CancellationToken cancellationToken);
+    Task<PagedResult<InvoiceListItemDto>> GetInvoicesAsync(InvoiceFilterParams filter, CancellationToken cancellationToken);
     /// <summary>
     /// Get invoice details async
     /// </summary>
     /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Invoice> GetInvoiceDetailsAsync(Guid id, CancellationToken cancellationToken);
+    Task<InvoiceDetailDto> GetInvoiceDetailsAsync(Guid id, CancellationToken cancellationToken);
     /// <summary>
     /// Get billing stats async
     /// </summary>

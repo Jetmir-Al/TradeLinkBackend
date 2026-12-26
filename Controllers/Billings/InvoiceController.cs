@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TradeLinkBackend.Application.Billings.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Billing;
 
 namespace TradeLinkBackend.Controllers.Billings;
 
@@ -10,7 +9,7 @@ namespace TradeLinkBackend.Controllers.Billings;
 public class InvoiceController(IInvoiceService invoiceService) : ControllerBase
 {
     [HttpGet("invoices_pagination")]
-    [ProducesResponseType(typeof(PagedResult<Invoice>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResult<InvoiceListItemDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInvoices([FromQuery] InvoiceFilterParams filter, CancellationToken cancellationToken)
     {
         var invoices = await invoiceService.GetInvoicesAsync(filter, cancellationToken);
@@ -18,7 +17,7 @@ public class InvoiceController(IInvoiceService invoiceService) : ControllerBase
     }
 
     [HttpGet("invoice_details")]
-    [ProducesResponseType(typeof(Invoice), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(InvoiceDetailDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInvoiceDetailsAsync([FromQuery] Guid id, CancellationToken cancellationToken)
     {
         var invoiceDetails = await invoiceService.GetInvoiceDetailsAsync(id, cancellationToken);
@@ -48,5 +47,4 @@ public class InvoiceController(IInvoiceService invoiceService) : ControllerBase
         await invoiceService.RecordPaymentAsync(invoiceId, request, cancellationToken);
         return Ok();
     }
-
 }

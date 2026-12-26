@@ -1,5 +1,4 @@
 ﻿using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Application.Organization.Interfaces;
 
@@ -10,7 +9,7 @@ public interface IRoleService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Role>> GetAvailableRolesAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<RoleDto>> GetAvailableRolesAsync(CancellationToken cancellationToken);
     /// <summary>
     /// Create custome role async
     /// </summary>

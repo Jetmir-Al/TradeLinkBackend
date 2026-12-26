@@ -1,5 +1,4 @@
 ﻿using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Application.Organization.Interfaces;
 
@@ -10,7 +9,7 @@ public interface ITenantService
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Tenant> GetCurrentTenantAsync(CancellationToken cancellationToken);
+    Task<TenantProfileDto> GetCurrentTenantAsync(CancellationToken cancellationToken);
     /// <summary>
     /// Update tenant profile
     /// </summary>
@@ -24,5 +23,5 @@ public interface ITenantService
     /// <param name="search"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Tenant>> SearchVerifiedSuppliersAsync(string? search, CancellationToken cancellationToken);
+    Task<IReadOnlyList<VerifiedSupplierDto>> SearchVerifiedSuppliersAsync(string? search, CancellationToken cancellationToken);
 }

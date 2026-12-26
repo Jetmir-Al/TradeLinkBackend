@@ -1,7 +1,5 @@
-﻿using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
-using TradeLinkBackend.Application.Organization.Interfaces;
+﻿using TradeLinkBackend.Application.Organization.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 using TradeLinkBackend.Infrastructure.Interfaces;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
 
@@ -9,38 +7,43 @@ namespace TradeLinkBackend.Application.Organization.Services;
 
 public class TenantService(
     ITenantContext tenantContext,
-    ITenantRepository tenantRepository) : ITenantService
+    ITenantRepository tenantRepository,
+    IUnitOfWork unitOfWork) : ITenantService
 {
-    /// <inheritdoc />
-    public async Task<Tenant> GetCurrentTenantAsync(CancellationToken cancellationToken)
+    public async Task<TenantProfileDto> GetCurrentTenantAsync(CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        return await tenantRepository.GetWithWarehousesAsync(tenantId, cancellationToken);
+        return await tenantRepository.GetProfileByIdAsync(tenantId, cancellationToken)
+            ?? throw new KeyNotFoundException("Tenant not found.");
     }
-    /// <inheritdoc />
-    public Task<IReadOnlyList<Tenant>> SearchVerifiedSuppliersAsync(string? search, CancellationToken cancellationToken)
-    => tenantRepository.GetVerifiedSuppliersAsync(search, cancellationToken);
-    
-    /// <inheritdoc />
+
+    public async Task<IReadOnlyList<VerifiedSupplierDto>> SearchVerifiedSuppliersAsync(
+        string? search, CancellationToken cancellationToken) =>
+        await tenantRepository.GetVerifiedSuppliersAsync(search, cancellationToken);
+
     public async Task UpdateProfileAsync(UpdateTenantProfileRequestDto request, CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId
-             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        var tenant = Tenant.Update(request.Name, 
-            request.Description, 
-            request.LogoUrl, 
-            request.WebsiteUrl, 
-            request.ContactEmail, 
-            request.ContactPhone, 
-            request.Address, 
-            request.City, 
-            request.Country, 
-            request.PostalCode, 
-            request.DefaultCurrency);
+        var tenant = await tenantRepository.GetForUpdateAsync(tenantId, cancellationToken)
+            ?? throw new KeyNotFoundException("Tenant not found.");
 
-        await tenantRepository.UpdateTenantAsync(tenantId, tenant, cancellationToken);
+        tenant.Name = request.Name.Trim();
+        tenant.Description = request.Description.Trim();
+        tenant.LogoUrl = request.LogoUrl;
+        tenant.WebsiteUrl = request.WebsiteUrl;
+        tenant.ContactEmail = request.ContactEmail;
+        tenant.ContactPhone = request.ContactPhone;
+        tenant.Address = request.Address;
+        tenant.City = request.City;
+        tenant.Country = request.Country;
+        tenant.PostalCode = request.PostalCode;
+        tenant.DefaultCurrency = request.DefaultCurrency;
+
+        await tenantRepository.UpdateAsync(tenant, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

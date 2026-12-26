@@ -1,4 +1,5 @@
-﻿using TradeLinkBackend.Repositories.Billing.Interfaces;
+﻿using TradeLinkBackend.Repositories.Auth.Interfaces;
+using TradeLinkBackend.Repositories.Billing.Interfaces;
 using TradeLinkBackend.Repositories.Catalog.Interfaces;
 using TradeLinkBackend.Repositories.Notifications.Intefaces;
 using TradeLinkBackend.Repositories.Organization.Interfaces;
@@ -11,6 +12,8 @@ namespace TradeLinkBackend.Infrastructure.Interfaces;
 
 public interface IUnitOfWork : IDisposable
 {
+    IRefreshTokenRepository RefreshTokens { get; }
+    IPasswordResetTokenRepository PasswordResetTokens { get; }
     ITenantRepository Tenants { get; }
     IUserRepository Users { get; }
     IRoleRepository Roles { get; }

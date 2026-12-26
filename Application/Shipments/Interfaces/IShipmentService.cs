@@ -1,5 +1,4 @@
 ﻿using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Shipments;
 
 namespace TradeLinkBackend.Application.Shipments.Interfaces;
 
@@ -11,14 +10,14 @@ public interface IShipmentService
     /// <param name="filter"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<PagedResult<Shipment>> GetShipmentsAsync(ShipmentFilterParams filter, CancellationToken cancellationToken);
+    Task<PagedResult<ShipmentListItemDto>> GetShipmentsAsync(ShipmentFilterParams filter, CancellationToken cancellationToken);
     /// <summary>
     /// Get shipment manifest async
     /// </summary>
     /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Shipment> GetShipmentManifestAsync(Guid id, CancellationToken cancellationToken);
+    Task<ShipmentDetailDto> GetShipmentManifestAsync(Guid id, CancellationToken cancellationToken);
     /// <summary>
     /// Get logistics stats async
     /// </summary>

@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TradeLinkBackend.Application.Shipments.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Shipments;
 
 namespace TradeLinkBackend.Controllers.Shipments;
 
@@ -10,7 +9,7 @@ namespace TradeLinkBackend.Controllers.Shipments;
 public class ShipmentEndpoints(IShipmentService shipmentService) : ControllerBase
 {
     [HttpGet("shipments_pagination")]
-    [ProducesResponseType(typeof(PagedResult<Shipment>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedResult<ShipmentListItemDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetShipmentDetailsAsync([FromQuery] ShipmentFilterParams filterParams, CancellationToken cancellationToken)
     {
         var shipmentDetails = await shipmentService.GetShipmentsAsync(filterParams, cancellationToken);
@@ -18,7 +17,7 @@ public class ShipmentEndpoints(IShipmentService shipmentService) : ControllerBas
     }
 
     [HttpGet("{shipmentId:guid}/manifest")]
-    [ProducesResponseType(typeof(Shipment), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ShipmentDetailDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetShipmentManifestAsync([FromRoute] Guid shipmentId, CancellationToken cancellationToken)
     {
         var shipmentManifest = await shipmentService.GetShipmentManifestAsync(shipmentId, cancellationToken);
@@ -48,5 +47,4 @@ public class ShipmentEndpoints(IShipmentService shipmentService) : ControllerBas
         await shipmentService.ConfirmDeliveryPodAsync(shipmentId, request, cancellationToken);
         return NoContent();
     }
-
 }

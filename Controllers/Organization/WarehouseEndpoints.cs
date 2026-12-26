@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TradeLinkBackend.Application.Organization.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Controllers.Organization;
 
@@ -10,7 +9,7 @@ namespace TradeLinkBackend.Controllers.Organization;
 public class WarehouseEndpoints(IWarehouseService warehouseService) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<Warehouse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<WarehouseDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetWarehousesAsync(CancellationToken cancellationToken)
     {
         var result = await warehouseService.GetWarehousesAsync(cancellationToken);
@@ -48,5 +47,4 @@ public class WarehouseEndpoints(IWarehouseService warehouseService) : Controller
         await warehouseService.DeleteWarehouseAsync(id, cancellationToken);
         return NoContent();
     }
-
 }

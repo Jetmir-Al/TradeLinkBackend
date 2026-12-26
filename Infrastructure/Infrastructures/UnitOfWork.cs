@@ -1,5 +1,7 @@
 ﻿using TradeLinkBackend.Domain.Data;
 using TradeLinkBackend.Infrastructure.Interfaces;
+using TradeLinkBackend.Repositories.Auth.Interfaces;
+using TradeLinkBackend.Repositories.Auth.Repository;
 using TradeLinkBackend.Repositories.Billing.Interfaces;
 using TradeLinkBackend.Repositories.Billing.Repository;
 using TradeLinkBackend.Repositories.Catalog.Interfaces;
@@ -26,6 +28,8 @@ public sealed class UnitOfWork : IUnitOfWork
     public UnitOfWork(ApplicationDbContext context)
     {
         _context = context;
+        RefreshTokens = new RefreshTokenRepository(_context);
+        PasswordResetTokens = new PasswordResetTokenRepository(_context);
         Tenants = new TenantRepository(_context);
         Users = new UserRepository(_context);
         Roles = new RoleRepository(_context);
@@ -41,6 +45,8 @@ public sealed class UnitOfWork : IUnitOfWork
         Notifications = new NotificationRepository(_context);
     }
 
+    public IRefreshTokenRepository RefreshTokens { get; }
+    public IPasswordResetTokenRepository PasswordResetTokens { get; }
     public ITenantRepository Tenants { get; }
     public IUserRepository Users { get; }
     public IRoleRepository Roles { get; }

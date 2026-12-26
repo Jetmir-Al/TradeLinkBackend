@@ -1,5 +1,4 @@
-﻿using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
-using TradeLinkBackend.Application.Billings.Interfaces;
+﻿using TradeLinkBackend.Application.Billings.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
 using TradeLinkBackend.Domain.Enums;
 using TradeLinkBackend.Domain.Models.Billing;
@@ -7,17 +6,16 @@ using TradeLinkBackend.Domain.Models.Notifications;
 using TradeLinkBackend.Infrastructure.Interfaces;
 using TradeLinkBackend.Repositories.Billing.Interfaces;
 using TradeLinkBackend.Repositories.Notifications.Intefaces;
-using TradeLinkBackend.Repositories.Organization.Interfaces;
 using TradeLinkBackend.Repositories.Purchase.Interfaces;
 
 namespace TradeLinkBackend.Application.Billings.Services;
 
 public class InvoiceService(
     INotificationRepository notificationRepository,
-    ITenantRepository tenantRepository,
     IPurchaseOrderRepository purchaseOrderRepository,
     IInvoiceRepository invoiceRepository,
-    ITenantContext tenantContext) : IInvoiceService
+    ITenantContext tenantContext,
+    IUnitOfWork unitOfWork) : IInvoiceService
 {
     public async Task<BillingDashboardStats> GetBillingStatsAsync(CancellationToken cancellationToken)
     {
@@ -27,18 +25,30 @@ public class InvoiceService(
         return await invoiceRepository.GetBillingSummaryStatsAsync(tenantId, cancellationToken);
     }
 
-    public async Task<Invoice> GetInvoiceDetailsAsync(Guid id, CancellationToken cancellationToken)
-    => await invoiceRepository.GetByIdWithDetailsAsync(id, cancellationToken);
+    public async Task<InvoiceDetailDto> GetInvoiceDetailsAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-    public async Task<PagedResult<Invoice>> GetInvoicesAsync(InvoiceFilterParams filter, CancellationToken cancellationToken)
-    => await invoiceRepository.GetPagedInvoicesAsync(filter, cancellationToken);
+        return await invoiceRepository.GetByIdWithDetailsAsync(id, tenantId, cancellationToken)
+            ?? throw new KeyNotFoundException("Invoice not found.");
+    }
+
+    public async Task<PagedResult<InvoiceListItemDto>> GetInvoicesAsync(
+        InvoiceFilterParams filter, CancellationToken cancellationToken)
+    {
+        var tenantId = tenantContext.TenantId
+            ?? throw new UnauthorizedAccessException("Tenant context is missing.");
+
+        return await invoiceRepository.GetPagedInvoicesAsync(filter, tenantId, cancellationToken);
+    }
 
     public async Task IssueInvoiceForOrderAsync(IssueInvoiceRequest request, CancellationToken cancellationToken)
     {
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        var po = await purchaseOrderRepository.GetByIdWithDetailsAsync(request.PurchaseOrderId, cancellationToken)
+        var po = await purchaseOrderRepository.GetByIdWithDetailsAsync(request.PurchaseOrderId, tenantId, cancellationToken)
             ?? throw new KeyNotFoundException("Purchase order not found.");
 
         if (po.SupplierTenantId != tenantId)
@@ -48,33 +58,38 @@ public class InvoiceService(
         if (existing is not null)
             throw new InvalidOperationException($"Invoice {existing.InvoiceNumber} has already been issued for {po.PoNumber}.");
 
-        var invoiceNumber = await invoiceRepository.GenerateNextInvoiceNumberAsync(DateTime.UtcNow.Year, cancellationToken);
+        var now = DateTimeOffset.UtcNow;
+        var invoiceNumber = await GenerateNextInvoiceNumberAsync(now.Year, cancellationToken);
 
         var invoice = new Invoice
         {
+            Id = Guid.NewGuid(),
             InvoiceNumber = invoiceNumber,
             PurchaseOrderId = po.Id,
             BuyerTenantId = po.BuyerTenantId,
             SupplierTenantId = po.SupplierTenantId,
+            IssueDate = now,
+            DueDate = now.AddDays(request.NetDays),
             Status = InvoiceStatus.Open,
             TotalAmount = po.GrandTotal,
-            AmountPaid = 0m,
-            DueDate = DateTimeOffset.UtcNow.AddDays(request.NetDays)
+            AmountPaid = 0m
         };
 
         await invoiceRepository.AddAsync(invoice, cancellationToken);
 
         await notificationRepository.AddAsync(new Notification
         {
+            Id = Guid.NewGuid(),
             TenantId = po.BuyerTenantId,
             Category = NotificationCategory.BillingAndInvoice,
             Title = $"New Invoice Issued: {invoice.InvoiceNumber}",
             Message = $"{po.SupplierTenant.Name} issued invoice {invoice.InvoiceNumber} for {po.PoNumber} (${invoice.TotalAmount:N2}).",
             ActionUrl = $"/invoice?invoice={invoice.InvoiceNumber}",
             IsRead = false,
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = now
         }, cancellationToken);
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task RecordPaymentAsync(Guid invoiceId, RecordInvoicePaymentRequest request, CancellationToken cancellationToken)
@@ -82,7 +97,7 @@ public class InvoiceService(
         var tenantId = tenantContext.TenantId
             ?? throw new UnauthorizedAccessException("Tenant context is missing.");
 
-        var invoice = await invoiceRepository.GetByIdWithDetailsAsync(invoiceId, cancellationToken)
+        var invoice = await invoiceRepository.GetForUpdateAsync(invoiceId, tenantId, cancellationToken)
             ?? throw new KeyNotFoundException("Invoice not found.");
 
         if (invoice.BuyerTenantId != tenantId)
@@ -100,21 +115,11 @@ public class InvoiceService(
             invoice.PaidAt = DateTimeOffset.UtcNow;
         }
 
-        // Restore buyer's available B2B credit line
-        var buyerTenant = await tenantRepository.GetByIdAsync(invoice.BuyerTenantId, cancellationToken);
-        //if (buyerTenant?.AvaiableCredit is not null && buyerTenant.CreditLimit is not null)
-        //{
-        //    buyerTenant.AvaiableCredit = Math.Min(
-        //        buyerTenant.CreditLimit.Value,
-        //        buyerTenant.AvaiableCredit.Value + request.AmountPaid
-        //    );
-        //    await tenantRepository.UpdateTenantAsync(tenantId, buyerTenant, cancellationToken);
-        //}
-
         await invoiceRepository.UpdateAsync(invoice, cancellationToken);
 
         await notificationRepository.AddAsync(new Notification
         {
+            Id = Guid.NewGuid(),
             TenantId = invoice.SupplierTenantId,
             Category = NotificationCategory.BillingAndInvoice,
             Title = $"Payment Received: {invoice.InvoiceNumber}",
@@ -124,5 +129,21 @@ public class InvoiceService(
             CreatedAt = DateTimeOffset.UtcNow
         }, cancellationToken);
 
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<string> GenerateNextInvoiceNumberAsync(int year, CancellationToken cancellationToken)
+    {
+        var latest = await invoiceRepository.GetLatestInvoiceNumberAsync(year, cancellationToken);
+        var next = 4101;
+
+        if (latest is not null)
+        {
+            var lastDash = latest.LastIndexOf('-');
+            if (lastDash >= 0 && int.TryParse(latest[(lastDash + 1)..], out var sequence))
+                next = sequence + 1;
+        }
+
+        return $"INV-{year}-{next:D4}";
     }
 }

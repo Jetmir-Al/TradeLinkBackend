@@ -160,7 +160,305 @@ public sealed record NotificationDto(
     string Message,
     string? ActionUrl,
     bool IsRead,
+    DateTimeOffset CreatedAt);
+
+// Organization profile / auth projections
+public sealed record TenantProfileDto(
+    Guid Id,
+    string Name,
+    string Description,
+    string? LogoUrl,
+    string? WebsiteUrl,
+    string? ContactEmail,
+    string? ContactPhone,
+    string? Address,
+    string? City,
+    string? Country,
+    string? PostalCode,
+    string TaxVatId,
+    AccountType AccountType,
+    bool IsActive,
+    decimal? CreditLimit,
+    decimal? AvailableCredit,
+    string DefaultCurrency,
+    bool IsVerified,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt,
+    IReadOnlyList<WarehouseDto> Warehouses
+);
+
+/// <summary>
+/// Internal projection used by authentication flows. Never serialize directly to clients (contains PasswordHash).
+/// </summary>
+public sealed record AuthAccountDto(
+    Guid Id,
+    string FullName,
+    string Email,
+    string PasswordHash,
+    decimal? ApprovalLimit,
+    Guid TenantId,
+    string TenantName,
+    AccountType AccountType,
+    string DefaultCurrency,
+    decimal? CreditLimit,
+    decimal? AvailableCredit,
+    bool TenantIsActive,
+    IReadOnlyList<string> Roles
+);
+
+// Billing
+public sealed record InvoiceOrderItemDto(
+    Guid Id,
+    string SkuSnapshot,
+    string ProductNameSnapshot,
+    int Quantity,
+    decimal AppliedUnitPrice,
+    decimal LineTotal
+);
+
+public sealed record InvoiceDetailDto(
+    Guid Id,
+    string InvoiceNumber,
+    string Status,
+    DateTimeOffset IssueDate,
+    DateTimeOffset DueDate,
+    decimal TotalAmount,
+    decimal AmountPaid,
+    string? WireReferenceNumber,
+    DateTimeOffset? PaidAt,
+    Guid PurchaseOrderId,
+    string PoNumber,
+    string? PoReference,
+    TenantSummaryDto BuyerTenant,
+    TenantSummaryDto SupplierTenant,
+    IReadOnlyList<InvoiceOrderItemDto> Items
+);
+
+// Shipments
+public sealed record ShipmentItemDto(
+    Guid Id,
+    Guid PurchaseOrderItemId,
+    string SkuSnapshot,
+    string ProductNameSnapshot,
+    int QuantityShipped
+);
+
+public sealed record ShipmentSummaryDto(
+    Guid Id,
+    string ShipmentNumber,
+    ShipmentStatus Status,
+    string CarrierName,
+    string TrackingNumber,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? DeliveredAt
+);
+
+public sealed record ShipmentDetailDto(
+    Guid Id,
+    string ShipmentNumber,
+    Guid PurchaseOrderId,
+    string PoNumber,
+    string Status,
+    string CarrierName,
+    string TrackingNumber,
+    int PalletOrBoxCount,
+    decimal TotalWeightKg,
+    bool IsPartialShipment,
+    DateTimeOffset? DispatchedAt,
+    DateTimeOffset? EstimatedArrivalDate,
+    DateTimeOffset? DeliveredAt,
+    string? ReceiverName,
+    ReceivingCondition ReceivingCondition,
+    string? ReceivingNotes,
+    DateTimeOffset CreatedAt,
+    TenantSummaryDto BuyerTenant,
+    TenantSummaryDto SupplierTenant,
+    IReadOnlyList<ShipmentItemDto> Items
+);
+
+// Purchase / Orders
+public sealed record OrderListItemDto(
+    Guid Id,
+    string PoNumber,
+    string? PoReference,
+    Guid BuyerTenantId,
+    string BuyerTenantName,
+    Guid SupplierTenantId,
+    string SupplierTenantName,
+    string CounterpartyName,
+    PurchaseOrderStatus Status,
+    PaymentTerms PaymentTerms,
+    decimal GrandTotal,
+    DateTimeOffset? ExpectedDeliveryDate,
+    DateTimeOffset CreatedAt,
+    int ItemCount
+);
+
+public sealed record OrderItemShipmentDto(Guid ShipmentId, int QuantityShipped);
+
+public sealed record OrderItemDto(
+    Guid Id,
+    Guid ProductId,
+    string SkuSnapshot,
+    string ProductNameSnapshot,
+    int Quantity,
+    decimal AppliedUnitPrice,
+    decimal LineTotal,
+    IReadOnlyList<OrderItemShipmentDto> ShipmentItems
+);
+
+public sealed record OrderApprovalLogDto(
+    Guid Id,
+    Guid PurchaseOrderId,
+    string PoNumber,
+    Guid ActionByUserId,
+    string ActionByUserName,
+    ApprovalAction Action,
+    string? Comment,
     DateTimeOffset CreatedAt
+);
+
+public sealed record OrderDetailDto(
+    Guid Id,
+    string PoNumber,
+    string? PoReference,
+    PurchaseOrderStatus Status,
+    PaymentTerms PaymentTerms,
+    string ShippingAddressSnapshot,
+    decimal SubtotalAmount,
+    decimal DiscountAmount,
+    decimal FreightAmount,
+    decimal TaxAmount,
+    decimal GrandTotal,
+    Guid? SourceRfqRequestId,
+    DateTimeOffset? ExpectedDeliveryDate,
+    DateTimeOffset CreatedAt,
+    Guid BuyerTenantId,
+    TenantSummaryDto BuyerTenant,
+    Guid SupplierTenantId,
+    TenantSummaryDto SupplierTenant,
+    Guid CreatedByUserId,
+    string CreatedByUserName,
+    IReadOnlyList<OrderItemDto> Items,
+    IReadOnlyList<OrderApprovalLogDto> ApprovalLogs,
+    IReadOnlyList<ShipmentSummaryDto> Shipments
+);
+
+// RFQ
+public sealed record RfqItemDto(
+    Guid Id,
+    Guid? ProductId,
+    string Sku,
+    string ProductDescription,
+    int RequestedQuantity,
+    decimal CatalogListPrice,
+    decimal TargetUnitPrice,
+    decimal? QuotedUnitPrice
+);
+
+public sealed record RfqListItemDto(
+    Guid Id,
+    string RfqNumber,
+    string Subject,
+    Guid BuyerTenantId,
+    string BuyerTenantName,
+    Guid SupplierTenantId,
+    string SupplierTenantName,
+    RfqStatus Status,
+    decimal TargetTotalAmount,
+    decimal? QuotedTotalAmount,
+    DateTimeOffset ValidUntil,
+    DateTimeOffset CreatedAt,
+    int ItemCount
+);
+
+public sealed record RfqDetailDto(
+    Guid Id,
+    string RfqNumber,
+    string Subject,
+    Guid BuyerTenantId,
+    TenantSummaryDto BuyerTenant,
+    Guid SupplierTenantId,
+    TenantSummaryDto SupplierTenant,
+    Guid CreatedByUserId,
+    string CreatedByUserName,
+    PaymentTerms RequestedPaymentTerms,
+    DateTimeOffset? DesiredDeliveryDate,
+    DateTimeOffset ValidUntil,
+    decimal TargetTotalAmount,
+    decimal? QuotedTotalAmount,
+    decimal? QuotedFreightAmount,
+    string? BuyerNotes,
+    string? SupplierNotes,
+    RfqStatus Status,
+    Guid? ConvertedPurchaseOrderId,
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<RfqItemDto> Items
+);
+
+// Trading partners
+public sealed record PartnershipDto(
+    Guid Id,
+    Guid BuyerTenantId,
+    TenantSummaryDto BuyerTenant,
+    Guid SupplierTenantId,
+    TenantSummaryDto SupplierTenant,
+    PaymentTerms PaymentTerms,
+    decimal OnTimeSlaRate,
+    PartnershipStatus Status,
+    DateTimeOffset CreatedAt
+);
+
+// Catalog
+public sealed record CategoryDto(Guid Id, string Name, string Slug);
+
+public sealed record CategoryWithProductCountDto(Guid Id, string Name, string Slug, int ProductCount);
+
+public sealed record ProductPriceTierDto(Guid Id, int MinQuantity, int? MaxQuantity, decimal UnitPrice);
+
+public sealed record ProductDto(
+    Guid Id,
+    Guid SupplierTenantId,
+    string SupplierTenantName,
+    Guid CategoryId,
+    string CategoryName,
+    string Sku,
+    string Name,
+    string Manufacturer,
+    string PackSizeLabel,
+    decimal BaseUnitPrice,
+    int MinimumOrderQuantity,
+    int StockQuantity,
+    int LowStockThreshold,
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<ProductPriceTierDto> PriceTiers
+);
+
+public sealed record ProductDetailDto(
+    Guid Id,
+    Guid SupplierTenantId,
+    string SupplierTenantName,
+    Guid CategoryId,
+    string CategoryName,
+    string Sku,
+    string Name,
+    string Manufacturer,
+    string PackSizeLabel,
+    decimal BaseUnitPrice,
+    int MinimumOrderQuantity,
+    int StockQuantity,
+    int LowStockThreshold,
+    string? TechnicalSpecsJson,
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<ProductPriceTierDto> PriceTiers
+);
+
+public sealed record LowStockProductDto(
+    Guid Id,
+    string Sku,
+    string Name,
+    int StockQuantity,
+    int LowStockThreshold
 );
 
 

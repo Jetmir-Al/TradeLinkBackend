@@ -1,16 +1,15 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TradeLinkBackend.Application.Organization.Interfaces;
 using TradeLinkBackend.Domain.Dtos;
-using TradeLinkBackend.Domain.Models.Organization;
 
 namespace TradeLinkBackend.Controllers.Organization;
 
 [ApiController]
-[Route("api/v1/role")]  
+[Route("api/v1/role")]
 public class RoleEndpoints(IRoleService roleService) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<Role>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<RoleDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAvailableRoles(CancellationToken cancellationToken)
     {
         var roles = await roleService.GetAvailableRolesAsync(cancellationToken);
@@ -39,5 +38,5 @@ public class RoleEndpoints(IRoleService roleService) : ControllerBase
     {
         await roleService.UpdateRoleByIdAsync(roleId, request, cancellationToken);
         return Ok();
-    }   
+    }
 }
