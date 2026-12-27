@@ -158,8 +158,7 @@ public class AuthService(
         throw new NotImplementedException();
     }
 
-    private async Task<AuthResponse> IssueTokensAsync(
-        AuthAccountDto account, RefreshToken? existingRefreshTokenToRevoke, CancellationToken cancellationToken)
+    private async Task<AuthResponse> IssueTokensAsync(AuthAccountDto account, RefreshToken? existingRefreshTokenToRevoke, CancellationToken cancellationToken)
     {
         var accessToken = jwtTokenGenerator.GenerateToken(account);
         var expiresAt = DateTimeOffset.UtcNow.AddHours(8);
