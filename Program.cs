@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using TradeLinkBackend.Application.Auth.Interfaces;
+using TradeLinkBackend.Application.Auth.Services;
 using TradeLinkBackend.Application.Billings.Interfaces;
 using TradeLinkBackend.Application.Billings.Services;
 using TradeLinkBackend.Application.Organization.Interfaces;
@@ -14,6 +16,8 @@ using TradeLinkBackend.Infrastructure;
 using TradeLinkBackend.Infrastructure.Infrastructures;
 using TradeLinkBackend.Infrastructure.Interfaces;
 using TradeLinkBackend.Middlewares;
+using TradeLinkBackend.Repositories.Auth.Interfaces;
+using TradeLinkBackend.Repositories.Auth.Repository;
 using TradeLinkBackend.Repositories.Billing.Interfaces;
 using TradeLinkBackend.Repositories.Billing.Repository;
 using TradeLinkBackend.Repositories.Catalog.Interfaces;
@@ -45,6 +49,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IWarehouseRepository, WarehouseRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -66,6 +72,7 @@ builder.Services.AddScoped<IWarehouseService, WarehouseService>();
 builder.Services.AddScoped<ITenantService, TenantService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IShipmentService, ShipmentService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 
 

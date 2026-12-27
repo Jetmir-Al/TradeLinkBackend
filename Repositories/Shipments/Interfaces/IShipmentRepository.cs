@@ -6,53 +6,67 @@ namespace TradeLinkBackend.Repositories.Shipments.Interfaces;
 public interface IShipmentRepository
 {
     /// <summary>
-    /// Powers /shipments table with PurchaseOrder & Items included, status tabs (InTransit, OutForDelivery, Delivered), and ShipmentNumber / TrackingNumber / PoNumber search.
+    /// Projects the tenant's shipments (as buyer or supplier) with counterparty name, PO number, filters, and pagination.
     /// </summary>
     /// <param name="filter"></param>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<PagedResult<Shipment>> GetPagedShipmentsAsync(ShipmentFilterParams filter, CancellationToken cancellationToken);
+    Task<PagedResult<ShipmentListItemDto>> GetPagedShipmentsAsync(ShipmentFilterParams filter, Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>
-    /// Opens Shipment Detail & POD Modal with full Items manifest, PurchaseOrder, BuyerTenant, SupplierTenant, and ReceivedByUser.
+    /// Projects a shipment with buyer/supplier summaries, receiver name, and its item manifest.
     /// </summary>
     /// <param name="id"></param>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Shipment?> GetByIdWithManifestAsync(Guid id, CancellationToken cancellationToken);
+    Task<ShipmentDetailDto?> GetByIdWithManifestAsync(Guid id, Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>
-    /// Shows all split deliveries linked to a single PO inside the Order Detail Modal.
+    /// Lists all shipments linked to a purchase order.
     /// </summary>
     /// <param name="purchaseOrderId"></param>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<Shipment>> GetByPurchaseOrderIdAsync(Guid purchaseOrderId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ShipmentSummaryDto>> GetByPurchaseOrderIdAsync(Guid purchaseOrderId, Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>
-    /// Populates the 3 KPI cards on /shipments: InTransitCount, ArrivingWithin48HoursCount, and PartialOrdersCount.
+    /// Aggregates logistics KPI counts in the database.
     /// </summary>
     /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<ShipmentDashboardStats>> GetLogisticsSummaryStatsAsync(Guid tenantId, CancellationToken cancellationToken);
+    Task<ShipmentDashboardStats> GetLogisticsSummaryStatsAsync(Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>
-    /// Generates sequential unique shipment IDs (e.g., "SHP-2026-3092").
+    /// Returns the latest shipment number matching the given year prefix so the service can compose the next number.
     /// </summary>
     /// <param name="year"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<string> GenerateNextShipmentNumberAsync(int year, CancellationToken cancellationToken);
+    Task<string?> GetLatestShipmentNumberAsync(int year, CancellationToken cancellationToken);
     /// <summary>
-    /// Supplier dispatches a full or partial shipment against a Processing Purchase Order.
+    /// Get for update async
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="tenantId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<Shipment?> GetForUpdateAsync(Guid id, Guid tenantId, CancellationToken cancellationToken);
+    /// <summary>
+    /// Add shipment async
     /// </summary>
     /// <param name="shipment"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task AddAsync(Shipment shipment, CancellationToken cancellationToken);
     /// <summary>
-    /// Updates carrier milestones (InTransit → AtRegionalHub → OutForDelivery) or records Warehouse POD Sign-Off (DeliveredAt, ReceivedByUserId, ReceivingCondition, ReceivingNotes).
+    /// Update shipment async
     /// </summary>
     /// <param name="shipment"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task UpdateShipmentAsync(Shipment shipment, CancellationToken cancellationToken);
-
 }

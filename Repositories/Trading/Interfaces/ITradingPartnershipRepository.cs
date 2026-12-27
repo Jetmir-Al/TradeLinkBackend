@@ -9,26 +9,28 @@ public interface ITradingPartnershipRepository
     /// Lists active/pending partners on /partners with BuyerTenant & SupplierTenant included, filtered by role (Suppliers, Buyers, All) and PartnershipStatus.
     /// </summary>
     /// <param name="filter"></param>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<TradingPartnership>> GetPartnershipsAsync(PartnerFilterParams filter, CancellationToken cancellationToken);
+    Task<IReadOnlyList<PartnershipDto>> GetPartnershipsAsync(PartnerFilterParams filter, Guid tenantId, CancellationToken cancellationToken);
     /// <summary>
-    /// Opens Partner Detail / Contract Terms Drawer showing PaymentTerms, OnTimeSlaRate, and Status.
+    /// Get by id async
     /// </summary>
     /// <param name="id"></param>
+    /// <param name="tenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<TradingPartnership?> GetByIdWithTenantsAsync(Guid id, CancellationToken cancellationToken);
+    Task<PartnershipDto?> GetByIdAsync(Guid id, Guid tenantId, CancellationToken cancellationToken);
     /// <summary>
-    /// Validates an active Verified relationship before allowing PO/RFQ submission and resolves default PaymentTerms.
+    /// Get by tenants async
     /// </summary>
     /// <param name="buyerTenantId"></param>
     /// <param name="supplierTenantId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<TradingPartnership?> GetActiveRelationshipAsync(Guid buyerTenantId, Guid supplierTenantId, CancellationToken cancellationToken);
+    Task<PartnershipDto?> GetByTenantsAsync(Guid buyerTenantId, Guid supplierTenantId, CancellationToken cancellationToken);
     /// <summary>
-    /// Prevents duplicate partnership invitations between the same two companies.
+    /// Exists between tenants async
     /// </summary>
     /// <param name="buyerTenantId"></param>
     /// <param name="supplierTenantId"></param>
@@ -36,14 +38,22 @@ public interface ITradingPartnershipRepository
     /// <returns></returns>
     Task<bool> ExistsBetweenTenantsAsync(Guid buyerTenantId, Guid supplierTenantId, CancellationToken cancellationToken);
     /// <summary>
-    /// Sends a new B2B connection request (Status = PartnershipStatus.Pending).
+    /// Get for update async
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="tenantId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<TradingPartnership?> GetForUpdateAsync(Guid id, Guid tenantId, CancellationToken cancellationToken);
+    /// <summary>
+    /// Add trading partnership
     /// </summary>
     /// <param name="partnership"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task AddAsync(TradingPartnership partnership, CancellationToken cancellationToken);
     /// <summary>
-    /// Approves/suspends a partnership, updates negotiated PaymentTerms (Net15–Net60), or recalculates OnTimeSlaRate.
+    /// Update trading partnership async
     /// </summary>
     /// <param name="partnership"></param>
     /// <param name="cancellationToken"></param>

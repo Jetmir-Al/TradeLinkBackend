@@ -1,4 +1,5 @@
-﻿using TradeLinkBackend.Domain.Models.Purchase;
+﻿using TradeLinkBackend.Domain.Dtos;
+using TradeLinkBackend.Domain.Models.Purchase;
 
 namespace TradeLinkBackend.Repositories.Purchase.Interfaces;
 
@@ -10,8 +11,7 @@ public interface IOrderApprovalLogRepository
     /// <param name="purchaseOrderId"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<OrderApprovalLog>> GetByPurchaseOrderIdAsync(Guid purchaseOrderId, CancellationToken cancellationToken);
-
+    Task<IReadOnlyList<OrderApprovalLogDto>> GetByPurchaseOrderIdAsync(Guid purchaseOrderId, CancellationToken cancellationToken);
     /// <summary>
     /// Powers compliance/audit activity feeds showing who approved or rejected high-value orders.
     /// </summary>
@@ -19,8 +19,7 @@ public interface IOrderApprovalLogRepository
     /// <param name="count">Default 20</param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<IReadOnlyList<OrderApprovalLog>> GetRecentActivityByTenantAsync(Guid tenantId, int count, CancellationToken cancellationToken);
-
+    Task<IReadOnlyList<OrderApprovalLogDto>> GetRecentActivityByTenantAsync(Guid tenantId, int count, CancellationToken cancellationToken);
     /// <summary>
     /// Appends an immutable audit entry whenever a user submits, approves, or rejects a Purchase Order.
     /// </summary>
@@ -28,6 +27,4 @@ public interface IOrderApprovalLogRepository
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task AddAsync(OrderApprovalLog log, CancellationToken cancellationToken);
-
-
 }
