@@ -191,9 +191,26 @@ public sealed record ConfirmDeliveryPodRequest(
     string? ReceivingNotes
 );
 
+public sealed record AddProductWithTiersRequestDto(
+    string Name,
+    string Manufacturer,
+    string PackSizeLabel,
+    string Sku,
+    Guid CategoryId,
+    Guid SupplierTenantId,
+    decimal BaseUnitPrice,
+    int StockQuantity,
+    string? TechnicalSpecsJson,
+    int LowStockThreshold,
+    int MinimumOrderQuantity,
+    IReadOnlyList<ProductPriceTierRequestDto> PriceTiers
+);
 
-
-
+public sealed record ProductPriceTierRequestDto(
+    int MinQuantity,
+    int? MaxQuantity,
+    decimal UnitPrice
+);
 
 
 public sealed record LoginRequest(string Email, string Password);

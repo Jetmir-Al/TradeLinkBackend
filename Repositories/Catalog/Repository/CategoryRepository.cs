@@ -15,8 +15,7 @@ public class CategoryRepository(ApplicationDbContext context) : ICategoryReposit
             .Select(c => new CategoryDto(c.Id, c.Name, c.Slug))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<CategoryWithProductCountDto>> GetAllWithProductCountAsync(
-        Guid? supplierTenantId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<CategoryWithProductCountDto>> GetAllWithProductCountAsync(Guid? supplierTenantId, CancellationToken cancellationToken) =>
         await context.Categories
             .AsNoTracking()
             .OrderBy(c => c.Name)

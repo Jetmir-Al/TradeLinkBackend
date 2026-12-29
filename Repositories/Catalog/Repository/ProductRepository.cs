@@ -25,8 +25,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
         int LowStockThreshold,
         DateTimeOffset CreatedAt);
 
-    public async Task<PagedResult<ProductDto>> GetPagedCatalogAsync(
-        CatalogFilterParams filter, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<ProductDto>> GetPagedCatalogAsync(CatalogFilterParams filter, CancellationToken cancellationToken = default)
     {
         var page = RepositoryQuery.NormalizePage(filter.Page);
         var pageSize = RepositoryQuery.NormalizePageSize(filter.PageSize);
@@ -105,8 +104,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
         return new PagedResult<ProductDto>(items, page, pageSize, totalCount);
     }
 
-    public async Task<ProductDetailDto?> GetByIdWithTiersAsync(
-        Guid id, CancellationToken cancellationToken = default)
+    public async Task<ProductDetailDto?> GetByIdWithTiersAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var row = await context.Products
             .AsNoTracking()
@@ -160,8 +158,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
             tiers);
     }
 
-    public async Task<ProductDto?> GetBySkuAsync(
-        Guid supplierTenantId, string sku, CancellationToken cancellationToken = default)
+    public async Task<ProductDto?> GetBySkuAsync(Guid supplierTenantId, string sku, CancellationToken cancellationToken = default)
     {
         var normalizedSku = sku.Trim();
         var row = await context.Products
@@ -197,8 +194,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
         return ToProductDto(row, tiers);
     }
 
-    public async Task<IReadOnlyList<ProductDto>> GetBySkusBatchAsync(
-        Guid supplierTenantId, IEnumerable<string> skus, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductDto>> GetBySkusBatchAsync(Guid supplierTenantId, IEnumerable<string> skus, CancellationToken cancellationToken = default)
     {
         var normalizedSkus = skus
             .Where(s => !string.IsNullOrWhiteSpace(s))
@@ -238,8 +234,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
             .ToList();
     }
 
-    public Task<bool> ExistsBySkuAsync(
-        Guid supplierTenantId, string sku, CancellationToken cancellationToken = default)
+    public Task<bool> ExistsBySkuAsync(Guid supplierTenantId, string sku, CancellationToken cancellationToken = default)
     {
         var normalizedSku = sku.Trim().ToUpperInvariant();
         return context.Products.AnyAsync(
@@ -247,8 +242,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<LowStockProductDto>> GetLowStockProductsAsync(
-        Guid supplierTenantId, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<LowStockProductDto>> GetLowStockProductsAsync(Guid supplierTenantId, CancellationToken cancellationToken = default) =>
         await context.Products
             .AsNoTracking()
             .Where(p => p.SupplierTenantId == supplierTenantId && p.StockQuantity <= p.LowStockThreshold)
@@ -281,8 +275,7 @@ public class ProductRepository(ApplicationDbContext context) : IProductRepositor
         return affected > 0;
     }
 
-    private async Task<Dictionary<Guid, IReadOnlyList<ProductPriceTierDto>>> GetTiersByProductIdAsync(
-        IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken)
+    private async Task<Dictionary<Guid, IReadOnlyList<ProductPriceTierDto>>> GetTiersByProductIdAsync(IReadOnlyCollection<Guid> productIds, CancellationToken cancellationToken)
     {
         if (productIds.Count == 0)
             return [];

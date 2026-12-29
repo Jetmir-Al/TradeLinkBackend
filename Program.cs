@@ -6,6 +6,8 @@ using TradeLinkBackend.Application.Auth.Interfaces;
 using TradeLinkBackend.Application.Auth.Services;
 using TradeLinkBackend.Application.Billings.Interfaces;
 using TradeLinkBackend.Application.Billings.Services;
+using TradeLinkBackend.Application.Catalog.Interfaces;
+using TradeLinkBackend.Application.Catalog.Services;
 using TradeLinkBackend.Application.Organization.Interfaces;
 using TradeLinkBackend.Application.Organization.Services;
 using TradeLinkBackend.Application.Shipments.Interfaces;
@@ -73,6 +75,8 @@ builder.Services.AddScoped<ITenantService, TenantService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IShipmentService, ShipmentService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 
 
